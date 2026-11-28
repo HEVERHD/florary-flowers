@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
-import { mutar, useAviso } from '@/lib/almacen.ts';
+import { mutar, reintentarCarga, useAviso, useErrorCarga } from '@/lib/almacen.ts';
 import { dinero, num } from '@/lib/formato.ts';
 import type { Documento, EstadoDoc } from '@/lib/tipos.ts';
 
@@ -69,6 +69,15 @@ export function Toast() {
 }
 
 export function Cargando() {
+  const error = useErrorCarga();
+  if (error) {
+    return (
+      <div className="vacio">
+        <p>{error}</p>
+        <button className="btn" type="button" onClick={reintentarCarga}>Reintentar</button>
+      </div>
+    );
+  }
   return <p className="ayuda">Cargando…</p>;
 }
 

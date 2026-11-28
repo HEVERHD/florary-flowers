@@ -1,17 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * 1. Bloquea el panel en producción mientras no tenga inicio de sesión
- *    (se puede abrir a propósito con FLORARY_PANEL_SIN_LOGIN=permitir, solo en una red privada).
- * 2. Genera un nonce por petición y aplica una CSP estricta (guía oficial de Next.js 16).
+ * Genera un nonce por petición y aplica una CSP estricta (guía oficial de Next.js 16).
+ * El acceso al panel lo controla su layout (sesión de Google + lista de miembros) y la API.
  */
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const esPanel = pathname === '/panel' || pathname.startsWith('/panel/');
-  if (esPanel && process.env.NODE_ENV === 'production' && process.env.FLORARY_PANEL_SIN_LOGIN !== 'permitir') {
-    return new NextResponse('No encontrado', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } });
-  }
-
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const esDev = process.env.NODE_ENV === 'development';
   const esHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';

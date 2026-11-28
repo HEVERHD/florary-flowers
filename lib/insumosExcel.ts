@@ -1,6 +1,9 @@
 /* Generado a partir de "LISTADO DE PRECIOS NUEVO 2026.xlsx" (hoja ARREGLOS) + gastos de logística.
  * c = categoría, n = nombre, p = precio de compra, u = unidad de compra, k = tallos por paquete, r = dato por revisar. */
-import type { CategoriaInsumo, Formula } from "./tipos.ts";
+import type { CategoriaInsumo, Insumo } from "./tipos.ts";
+import { uid } from "./formato.ts";
+
+// ⚠ SOLO SERVIDOR: precios de compra. Nunca importar desde componentes del navegador.
 
 export interface InsumoExcel { c: CategoriaInsumo; n: string; p: number; u?: string; k?: number; r?: 1 }
 
@@ -240,4 +243,6 @@ export const INSUMOS_EXCEL: InsumoExcel[] = [
   {"c":"logistica","n":"Encendedores","p":7000},
 ];
 
-export const FORMULA_EXCEL: Formula = {"ajusteFlores":50,"ganancia":150,"flete":5,"comision":10,"montaje":20,"retencion":8,"duplicarAlquilados":true,"duplicarComision":true,"redondeo":1000};
+
+export const insumosIniciales = (): Insumo[] =>
+  INSUMOS_EXCEL.map((x) => ({ id: uid(), categoria: x.c, nombre: x.n, precio: x.p || 0, unidad: x.u ?? "", porPaquete: x.k ?? 1, revisar: !!x.r }));

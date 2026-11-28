@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
-import { imprimir, useDatos, useImpresion } from '@/lib/almacen.ts';
+import { imprimir, useDatos, useEstadoSync, useImpresion, type EstadoSync } from '@/lib/almacen.ts';
+import { authCliente } from '@/lib/authCliente.ts';
 import { nombreArchivo } from '@/lib/negocio.ts';
 import { DocumentoA4 } from './DocumentoA4.tsx';
 import { Icono, Toast } from './ui.tsx';
@@ -15,7 +16,16 @@ const ENLACES = [
   { href: '/panel/ajustes', clave: 'ajustes', texto: 'Ajustes', icono: Icono.ajustes },
 ] as const;
 
-export function Shell({ children }: { children: ReactNode }) {
+const TEXTO_SYNC: Record<EstadoSync, string> = {
+  cargando: 'Cargando…', guardado: 'Guardado', pendiente: 'Cambios sin guardar', guardando: 'Guardando…', error: 'Sin conexión · reintentando',
+};
+
+function EstadoGuardado() {
+  const e = useEstadoSync();
+  return <span className={'sync sync-' + e} role="status">{TEXTO_SYNC[e]}</span>;
+}
+
+export function Shell({ children, usuario }: { children: ReactNode; usuario: string }) {
   const ruta = usePathname();
   const activo = (href: string) => (href === '/panel' ? ruta === '/panel' || ruta.startsWith('/panel/doc') : ruta.startsWith(href));
   return (
@@ -28,6 +38,10 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link key={clave} href={href} className={activo(href) ? 'activo' : ''}><I /><span>{texto}</span></Link>
             ))}
           </nav>
+          <div className="usuario">
+            <EstadoGuardado />
+            <button className="btn chico" type="button" title={usuario} onClick={async () => { await authCliente.signOut(); window.location.href = '/panel'; }}>Salir</button>
+          </div>
         </header>
         <main className="main">{children}</main>
       </div>

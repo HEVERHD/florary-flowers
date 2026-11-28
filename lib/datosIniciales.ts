@@ -1,11 +1,13 @@
-import { hoyISO, uid } from './formato.ts';
-import { FORMULA_EXCEL, INSUMOS_EXCEL } from './insumosExcel.ts';
-import type { Ajustes, Calculo, Datos, Documento, Insumo, ItemCatalogo, ModoCalculo } from './tipos.ts';
+import { uid } from './formato.ts';
+import type { Ajustes, Calculo, Datos, Formula, ItemCatalogo, ModoCalculo } from './tipos.ts';
 
-export const FORMULA_INICIAL = FORMULA_EXCEL;
+// ⚠ Este archivo llega al navegador: NO importar aquí los precios de compra (lib/insumosExcel.ts).
 
-export const insumosIniciales = (): Insumo[] =>
-  INSUMOS_EXCEL.map((x) => ({ id: uid(), categoria: x.c, nombre: x.n, precio: x.p || 0, unidad: x.u ?? '', porPaquete: x.k ?? 1, revisar: !!x.r }));
+/** Porcentajes del "SIMULADOR DE ARREGLOS" del Excel. */
+export const FORMULA_INICIAL: Formula = {
+  ajusteFlores: 50, ganancia: 150, flete: 5, comision: 10, montaje: 20, retencion: 8,
+  duplicarAlquilados: true, duplicarComision: true, redondeo: 1000,
+};
 
 export const catalogoInicial = (): ItemCatalogo[] =>
   ([
@@ -22,7 +24,7 @@ export const catalogoInicial = (): ItemCatalogo[] =>
     ['Transporte, logística, montaje y desmontaje', 1800000, 'Logística'],
   ] as const).map(([descripcion, precio, categoria]) => ({ id: uid(), descripcion, precio, categoria }));
 
-// Datos de ejemplo (ficticios). El negocio los reemplaza en Ajustes.
+// Datos de pago y firmante: de ejemplo. El negocio los reemplaza en Ajustes.
 export const AJUSTES_INICIALES: Ajustes = {
   negocio: { nombre: 'Florary Flowers & Events', nit: '000.000.000-0', ciudad: 'Cartagena de Indias', correo: 'inflorary@gmail.com', telefono: '+57 310 510 0928' },
   pago: { banco: 'Bancolombia', tipoCuenta: 'cuenta de ahorros', numero: '000-000000-00', titular: 'Nombre del titular', documento: 'C.C 0.000.000.000' },
@@ -43,29 +45,7 @@ export const AJUSTES_INICIALES: Ajustes = {
 
 export const calcVacio = (modo: ModoCalculo = 'arreglo'): Calculo => ({ modo, nombre: '', descripcion: '', cantidad: '1', componentes: [], catalogoId: null, docId: null });
 
-function documentoEjemplo(catalogo: ItemCatalogo[]): Documento {
-  const tomar = (i: number, cantidad: number) => ({ id: uid(), descripcion: catalogo[i].descripcion, cantidad, dias: 1, unitario: catalogo[i].precio });
-  return {
-    id: uid(), tipo: 'cotizacion', numero: 11, estado: 'enviada',
-    fechaDoc: hoyISO(), cliente: 'Cliente de ejemplo', fechaSolicitud: hoyISO(), evento: 'Cumpleaños',
-    fechaEvento: '', lugar: 'Salón de eventos de ejemplo', cobro: 'total', origenNumero: null,
-    items: [tomar(0, 2), tomar(3, 3), tomar(4, 6), tomar(10, 1)],
-    creado: Date.now(), actualizado: Date.now(),
-  };
-}
-
-export function datosNuevos(): Datos {
-  const catalogo = catalogoInicial();
-  return {
-    ajustes: structuredClone(AJUSTES_INICIALES),
-    catalogo,
-    documentos: [documentoEjemplo(catalogo)],
-    insumos: insumosIniciales(),
-    calc: calcVacio(),
-  };
-}
-
-/** Completa datos guardados por versiones anteriores (o un respaldo) con los campos que falten. */
+/** Completa datos (de la API o de un respaldo JSON) con los campos que falten. */
 export function normalizar(entrada: unknown): Datos | null {
   if (!entrada || typeof entrada !== 'object') return null;
   const d = entrada as Partial<Datos>;
@@ -85,7 +65,7 @@ export function normalizar(entrada: unknown): Datos | null {
     ajustes,
     catalogo: d.catalogo,
     documentos: d.documentos,
-    insumos: Array.isArray(d.insumos) ? d.insumos : insumosIniciales(),
+    insumos: Array.isArray(d.insumos) ? d.insumos : [],
     calc: d.calc && Array.isArray(d.calc.componentes) ? d.calc : calcVacio(),
   };
 }

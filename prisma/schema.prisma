@@ -1,0 +1,155 @@
+// Florary · base de datos (PostgreSQL en Neon)
+// Las tablas del negocio llevan negocioId y RLS forzado (ver migración "rls").
+// La app se conecta con el rol florary_app (sin DDL ni BYPASSRLS); las migraciones, con el rol dueño.
+
+generator client {
+  provider              = "prisma-client"
+  output                = "../lib/generated/prisma"
+  moduleFormat          = "esm"
+  importFileExtension   = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/* ---------- Autenticación (Better Auth) ---------- */
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/* ---------- Negocio ---------- */
+
+model Negocio {
+  id         String      @id @default(uuid()) @db.Uuid
+  nombre     String
+  /// Ajustes del PDF y de la fórmula (validados con Zod antes de guardar).
+  ajustes    Json
+  creado     DateTime    @default(now())
+  miembros   Miembro[]
+  documentos Documento[]
+  catalogo   Catalogo[]
+  insumos    Insumo[]
+
+  @@map("negocio")
+}
+
+/// Lista de correos con acceso. Solo estos correos pueden entrar con Google.
+model Miembro {
+  email     String   @id
+  negocioId String   @db.Uuid
+  negocio   Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  rol       String   @default("editor")
+  creado    DateTime @default(now())
+
+  @@index([negocioId])
+  @@map("miembro")
+}
+
+model Documento {
+  negocioId   String   @db.Uuid
+  id          String
+  tipo        String
+  numero      Int
+  estado      String
+  cliente     String
+  /// Documento completo (ítems incluidos), validado con Zod.
+  contenido   Json
+  actualizado DateTime @updatedAt
+  negocio     Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, id])
+  @@index([negocioId, tipo, numero])
+  @@map("documento")
+}
+
+model Catalogo {
+  negocioId   String   @db.Uuid
+  id          String
+  descripcion String
+  precio      Int
+  categoria   String
+  receta      Json?
+  orden       Int      @default(0)
+  actualizado DateTime @updatedAt
+  negocio     Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, id])
+  @@map("catalogo")
+}
+
+model Insumo {
+  negocioId   String   @db.Uuid
+  id          String
+  categoria   String
+  nombre      String
+  /// Precio de compra en pesos (en flores, por paquete o docena).
+  precio      Int
+  unidad      String
+  porPaquete  Int
+  revisar     Boolean  @default(false)
+  orden       Int      @default(0)
+  actualizado DateTime @updatedAt
+  negocio     Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, id])
+  @@map("insumo")
+}

@@ -70,6 +70,10 @@ export function Ajustes() {
     const nuevos = normalizar(leido);
     if (!nuevos) { avisar('El archivo no es un respaldo de Florary.'); return; }
     if (!confirm('Esto reemplaza todos los datos actuales por los del respaldo. ¿Continuar?')) return;
+    const actuales = obtener();
+    // Un respaldo sin insumos no debe borrar los insumos guardados; el borrador de la calculadora es del dispositivo.
+    if (!Array.isArray((leido as { insumos?: unknown }).insumos)) nuevos.insumos = actuales.insumos;
+    nuevos.calc = actuales.calc;
     reemplazar(nuevos);
     avisar('Respaldo restaurado.');
   }
@@ -79,7 +83,7 @@ export function Ajustes() {
       <div className="cabecera"><div>
         <p className="eyebrow">Ajustes</p>
         <h1 className="titulo">Datos que salen en el PDF</h1>
-        <p className="subtitulo">Se guardan en este dispositivo. Lo que cambies aquí aplica a todos los documentos.</p>
+        <p className="subtitulo">Se guardan en la cuenta del negocio. Lo que cambies aquí aplica a todos los documentos.</p>
       </div></div>
 
       <div className="ajustes">
@@ -166,7 +170,7 @@ export function Ajustes() {
 
         <section className="card">
           <h2 className="seccion">Respaldo</h2>
-          <p className="aviso">Tus datos viven solo en este navegador. Si borras el historial o cambias de celular se pierden: descarga un respaldo de vez en cuando.</p>
+          <p className="aviso">Los datos se guardan en la base de datos del negocio. El respaldo es una copia en archivo, útil para traer datos del prototipo o guardar una copia propia.</p>
           <div className="acciones mt-12">
             <button className="btn primario chico" type="button" onClick={descargarRespaldo}>Descargar respaldo</button>
             <button className="btn chico" type="button" onClick={() => inputRespaldo.current?.click()}>Restaurar respaldo</button>

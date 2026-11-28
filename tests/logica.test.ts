@@ -4,7 +4,8 @@ import { numeroALetras } from '../lib/numeroALetras.ts';
 import { calcularPrecio } from '../lib/formula.ts';
 import { interpretarLista } from '../lib/lista.ts';
 import { montos } from '../lib/negocio.ts';
-import { catalogoInicial, insumosIniciales, FORMULA_INICIAL } from '../lib/datosIniciales.ts';
+import { catalogoInicial, FORMULA_INICIAL } from '../lib/datosIniciales.ts';
+import { insumosIniciales } from '../lib/insumosExcel.ts';
 import { dec } from '../lib/formato.ts';
 import type { Documento } from '../lib/tipos.ts';
 
