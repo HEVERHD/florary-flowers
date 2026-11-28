@@ -163,6 +163,11 @@ export default function Inicio() {
         <img src="/assets/logo-crema.png" alt="Florary Flowers & Events" className="pie-logo" />
         <p>Diseños y experiencias florales para momentos inolvidables · Cartagena | Col</p>
         <p className="pie-legal">© {new Date().getFullYear()} Florary Flowers &amp; Events. Esta página no usa cookies ni guarda datos personales.</p>
+        {/* Panel en otro layout raíz: <a> normal (carga completa), no <Link>. El panel exige Google + lista de miembros. */}
+        <a className="pie-acceso" href="/panel" rel="nofollow">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+          Acceso equipo
+        </a>
       </footer>
 
       <a className="flotante" href={SALUDO} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"><IconoWhatsApp /></a>

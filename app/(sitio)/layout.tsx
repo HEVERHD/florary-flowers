@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { clasesFuentes } from '../fuentes.ts';
+import { clasesFuentesSitio } from '../fuentes.ts';
 import './sitio.css';
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export const viewport: Viewport = { themeColor: '#445035', width: 'device-width'
 export default async function LayoutSitio({ children }: { children: React.ReactNode }) {
   await headers(); // render dinámico: necesario para que Next aplique el nonce de la CSP
   return (
-    <html lang="es" className={clasesFuentes}>
+    <html lang="es" className={clasesFuentesSitio}>
       <body>{children}</body>
     </html>
   );
