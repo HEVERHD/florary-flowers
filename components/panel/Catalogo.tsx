@@ -1,0 +1,123 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { mutar, useDatos } from '@/lib/almacen.ts';
+import { num, sinTildes, uid } from '@/lib/formato.ts';
+import { CATEGORIAS } from '@/lib/formula.ts';
+import type { CategoriaInsumo } from '@/lib/tipos.ts';
+import { Cargando, Icono, InputDinero } from './ui.tsx';
+
+const UNIDADES = ['PQ', 'DOC', 'UND', 'TALLO', 'ROLLO', 'COPA'];
+
+export function Catalogo() {
+  const datos = useDatos();
+  const [pestana, setPestana] = useState<'venta' | 'insumos'>('venta');
+  const [filtro, setFiltro] = useState('');
+  const [filtroIns, setFiltroIns] = useState('');
+  const [catIns, setCatIns] = useState<'todas' | CategoriaInsumo>('todas');
+  if (!datos) return <Cargando />;
+
+  const pestanas = (
+    <div className="segmento" role="tablist">
+      {([['venta', 'Arreglos de venta'], ['insumos', 'Insumos y costos']] as const).map(([v, t]) => (
+        <button key={v} type="button" role="tab" aria-selected={pestana === v} className={pestana === v ? 'activo' : ''} onClick={() => setPestana(v)}>{t}</button>
+      ))}
+    </div>
+  );
+
+  if (pestana === 'insumos') {
+    const q = sinTildes(filtroIns);
+    const vis = datos.insumos.filter((i) => (catIns === 'todas' || i.categoria === catIns) && (!q || sinTildes(i.nombre).includes(q)));
+    const porRevisar = datos.insumos.filter((i) => i.revisar).length;
+    return (
+      <div>
+        <div className="cabecera"><div>
+          <p className="eyebrow">Catálogo</p>
+          <h1 className="titulo">Insumos y costos</h1>
+          <p className="subtitulo">La lista de precios del Excel: flores, oasis, implementos, alquilados, mano de obra y logística.</p>
+        </div></div>
+        {pestanas}
+        <section className="card">
+          <div className="filtros">
+            <input type="search" placeholder="Buscar insumo…" aria-label="Buscar insumo" value={filtroIns} onChange={(e) => setFiltroIns(e.target.value)} />
+            <select aria-label="Filtrar por categoría" value={catIns} onChange={(e) => setCatIns(e.target.value as typeof catIns)}>
+              <option value="todas">Todas las categorías</option>
+              {CATEGORIAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+            </select>
+            <button className="btn primario chico" type="button" onClick={() => {
+              mutar((dt) => { dt.insumos.unshift({ id: uid(), categoria: catIns === 'todas' ? 'flores' : catIns, nombre: 'Nuevo insumo', precio: 0, unidad: 'PQ', porPaquete: 1, revisar: false }); });
+              setFiltroIns('');
+            }}>+ Insumo</button>
+          </div>
+          <p className="ayuda m-0-10">Flores: el precio es por paquete (o docena) y la calculadora lo divide entre los tallos. Cambiar un precio aquí afecta los cálculos nuevos.</p>
+          <div className="ins-lista">
+            {porRevisar > 0 && <p className="aviso mb-12">{porRevisar} insumos tienen datos incompletos en el Excel (⚠). Completa el precio o los tallos por paquete.</p>}
+            <div className="ins-fila ins-cab"><span>Insumo</span><span>Categoría</span><span className="precio">Precio de compra</span><span>Flores: unidad / tallos</span><span /></div>
+            {vis.map((i) => (
+              <div className="ins-fila" key={i.id}>
+                <div className="ins-nombre">
+                  {i.revisar && <span className="revisar" title="Dato incompleto en el Excel">⚠</span>}
+                  <input type="text" aria-label="Nombre" value={i.nombre} onChange={(e) => mutar(() => { i.nombre = e.target.value; })} />
+                </div>
+                <select aria-label="Categoría" value={i.categoria} onChange={(e) => mutar(() => { i.categoria = e.target.value as CategoriaInsumo; })}>
+                  {CATEGORIAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+                </select>
+                <InputDinero className="precio" aria-label="Precio de compra" valor={i.precio} onCambio={(v) => mutar(() => { i.precio = v; i.revisar = false; })} />
+                {i.categoria === 'flores' ? (
+                  <div className="ins-paq">
+                    <select aria-label="Unidad de compra" value={i.unidad || 'PQ'} onChange={(e) => mutar(() => { i.unidad = e.target.value; })}>
+                      {UNIDADES.map((u) => <option key={u} value={u}>{u}</option>)}
+                    </select>
+                    <input type="text" inputMode="numeric" aria-label="Tallos por paquete" title="Tallos por paquete" value={String(i.porPaquete || 1)}
+                      onChange={(e) => mutar(() => { i.porPaquete = num(e.target.value) || 1; i.revisar = false; })} />
+                  </div>
+                ) : <span className="ayuda">—</span>}
+                <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar" onClick={() => {
+                  if (confirm(`¿Eliminar "${i.nombre}" de los insumos?`)) mutar((dt) => { dt.insumos = dt.insumos.filter((x) => x.id !== i.id); });
+                }}><Icono.borrar /></button>
+              </div>
+            ))}
+            {vis.length === 0 && <p className="ayuda">Sin resultados.</p>}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const q = sinTildes(filtro);
+  const vis = datos.catalogo.filter((c) => !q || sinTildes(c.descripcion + ' ' + c.categoria).includes(q));
+  const categorias = [...new Set(datos.catalogo.map((c) => c.categoria).filter(Boolean))];
+  return (
+    <div>
+      <div className="cabecera">
+        <div>
+          <p className="eyebrow">Catálogo</p>
+          <h1 className="titulo">Ítems y precios</h1>
+          <p className="subtitulo">Lo que guardes aquí aparece al buscar en cada cotización. Cambiar un precio no altera las cotizaciones ya hechas.</p>
+        </div>
+        <button className="btn primario" type="button" onClick={() => { mutar((dt) => { dt.catalogo.unshift({ id: uid(), descripcion: '', precio: 0, categoria: '' }); }); setFiltro(''); }}>+ Nuevo ítem</button>
+      </div>
+      {pestanas}
+      <section className="card">
+        <div className="filtros"><input type="search" placeholder="Buscar ítem…" aria-label="Buscar ítem" value={filtro} onChange={(e) => setFiltro(e.target.value)} /></div>
+        <div className="cat-cab"><span>Descripción (así sale en el PDF)</span><span>Categoría</span><span className="precio">Precio</span><span /></div>
+        {vis.map((c) => (
+          <div className="cat-item" key={c.id}>
+            <div className="cat-desc">
+              <textarea rows={2} aria-label="Descripción" value={c.descripcion} onChange={(e) => mutar(() => { c.descripcion = e.target.value; })} />
+              {c.receta && <Link className="receta-link" href={`/panel/calcular?receta=${c.id}`}>Ver receta y recalcular →</Link>}
+            </div>
+            <input type="text" list="cat-categorias" placeholder="Categoría" aria-label="Categoría" value={c.categoria} onChange={(e) => mutar(() => { c.categoria = e.target.value; })} />
+            <InputDinero className="precio" aria-label="Precio" valor={c.precio} onCambio={(v) => mutar(() => { c.precio = v; })} />
+            <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar" onClick={() => {
+              if (confirm('¿Eliminar este ítem del catálogo? Las cotizaciones ya hechas no cambian.')) mutar((dt) => { dt.catalogo = dt.catalogo.filter((x) => x.id !== c.id); });
+            }}><Icono.borrar /></button>
+          </div>
+        ))}
+        {vis.length === 0 && <p className="ayuda">Sin resultados.</p>}
+        <datalist id="cat-categorias">{categorias.map((c) => <option key={c} value={c} />)}</datalist>
+      </section>
+    </div>
+  );
+}
