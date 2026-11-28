@@ -73,7 +73,7 @@ export const FormulaSchema = z.object({
 
 export const AjustesSchema = z.object({
   negocio: z.object({ nombre: texto(200), nit: texto(50), ciudad: texto(100), correo: texto(200), telefono: texto(50) }),
-  pago: z.object({ banco: texto(100), tipoCuenta: texto(100), numero: texto(60), titular: texto(200), documento: texto(60) }),
+  pago: z.object({ banco: texto(100), tipoCuenta: texto(100), numero: texto(60), llave: texto(80).default(''), titular: texto(200), documento: texto(60) }),
   firmante: z.object({ nombre: texto(200), cel: texto(50), cc: texto(50) }),
   // Firma como imagen embebida (máx. ~600 KB en base64).
   firma: z.union([z.literal(''), z.string().max(850_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/)]),

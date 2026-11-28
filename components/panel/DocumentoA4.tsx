@@ -108,7 +108,8 @@ export function DocumentoA4({ doc: d, ajustes: a }: { doc: Documento; ajustes: A
         <div className="doc-pago">
           <h4>INFO PARA PAGOS:</h4>
           <div>{[p.banco, p.tipoCuenta].filter(Boolean).join(' ')}</div>
-          <div>Número de cuenta: <b>{p.numero}</b></div>
+          {p.numero && <div>Número de cuenta: <b>{p.numero}</b></div>}
+          {p.llave && <div>Llave Bre-B: <b>{p.llave}</b></div>}
           <div>{p.titular}</div>
           <div>{p.documento}</div>
         </div>

@@ -81,7 +81,8 @@ export interface Formula {
 
 export interface Ajustes {
   negocio: { nombre: string; nit: string; ciudad: string; correo: string; telefono: string };
-  pago: { banco: string; tipoCuenta: string; numero: string; titular: string; documento: string };
+  /** llave: Llave Bre-B (pagos inmediatos), opcional. */
+  pago: { banco: string; tipoCuenta: string; numero: string; llave: string; titular: string; documento: string };
   firmante: { nombre: string; cel: string; cc: string };
   firma: string;
   politicas: string;

@@ -104,6 +104,7 @@ export function Ajustes() {
             {texto('pago', 'banco', 'Banco')}
             {texto('pago', 'tipoCuenta', 'Tipo de cuenta')}
             {texto('pago', 'numero', 'Número de cuenta')}
+            {texto('pago', 'llave', 'Llave Bre-B (opcional)', { placeholder: '@usuario, celular o correo' })}
             {texto('pago', 'titular', 'Titular')}
             {texto('pago', 'documento', 'Documento del titular', {}, true)}
           </div>

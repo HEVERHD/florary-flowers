@@ -11,7 +11,9 @@ export function proxy(request: NextRequest) {
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${esDev ? " 'unsafe-eval'" : ''}`,
-    `style-src 'self' 'nonce-${nonce}'`,
+    // En desarrollo, las herramientas de Next (indicador y overlay de errores) inyectan estilos en línea.
+    // Si hay nonce, el navegador ignora 'unsafe-inline', por eso en dev va sin nonce. Producción queda estricta.
+    esDev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
     "connect-src 'self'",
