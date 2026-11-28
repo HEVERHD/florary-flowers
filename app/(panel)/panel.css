@@ -19,7 +19,7 @@
   --ambar: #B7862F;
   --radio: 14px;
   --sombra: 0 1px 2px rgba(52, 64, 38, .06), 0 6px 20px rgba(52, 64, 38, .06);
-  --serif: var(--f-serif), Georgia, "Times New Roman", serif;
+  --serif: var(--f-sans), system-ui, sans-serif;
   --sans: var(--f-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -244,7 +244,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--verde-600); back
 .doc {
   width: 210mm; min-height: 296mm; position: relative; overflow: hidden;
   background: #fff; color: #1E1E1E;
-  font-family: Calibri, Carlito, var(--f-doc), Arial, sans-serif; font-size: 10pt; line-height: 1.25;
+  font-family: var(--f-sans), Arial, sans-serif; font-size: 9pt; line-height: 1.25;
   padding: 0 9mm 6mm;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
@@ -302,9 +302,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--verde-600); back
 @page { size: A4; margin: 0; }
 @media print {
   html, body { background: #fff !important; }
-  .app, .toast { display: none !important; }
+  /* Solo el documento: cualquier otro hijo de <body> (scripts que Next deja visibles, avisos…) fuera. */
+  body > *:not(#print-root) { display: none !important; }
   #print-root { display: block; }
-  #print-root .doc { box-shadow: none; }
+  #print-root .doc { box-shadow: none; min-height: 295mm; }
 }
 
 /* ===== Responsive ===== */
@@ -395,3 +396,29 @@ select.btn { width: auto; padding-right: 28px; }
   .usuario { margin-left: auto; }
   .sync { font-size: 11px; }
 }
+
+/* ===== Tipografía de marca: familia Montserrat ===== */
+h1.titulo { font-weight: 700; font-size: 30px; letter-spacing: -.025em; }
+h2.seccion { font-weight: 600; font-size: 18px; letter-spacing: -.01em; }
+.stat .v { font-weight: 600; font-size: 22px; letter-spacing: -.02em; }
+.doc-num { font-weight: 600; font-size: 19px; }
+.totales .fila.grande { font-weight: 700; font-size: 22px; letter-spacing: -.02em; }
+.r-precio .r-valor { font-weight: 700; font-size: 30px; letter-spacing: -.02em; }
+.acceso-caja .titulo { font-size: 26px; }
+@media (max-width: 720px) { h1.titulo { font-size: 25px; } .stat .v { font-size: 16px; } }
+
+/* Documento A4 en Montserrat (más ancha que Calibri: tamaños compensados) */
+.doc-fecha { font-size: 11pt; }
+.doc-contacto { font-size: 11pt; font-weight: 600; }
+.doc-tipo { font-size: 8pt; font-weight: 600; letter-spacing: .18em; }
+.doc-intro { font-size: 12.5pt; font-weight: 600; letter-spacing: -.01em; }
+.doc-datos td { font-size: 8.2pt; }
+.doc-items th { font-size: 8pt; font-weight: 700; }
+.doc-items td { font-size: 8.4pt; }
+.doc-items tfoot .tot-etq, .doc-items tfoot .tot-val { font-size: 9.5pt; }
+.doc-items tfoot .tot-sec td.tot-etq, .doc-items tfoot .tot-sec td.tot-val { font-size: 8.6pt; }
+.doc-letras { font-size: 9pt; font-weight: 600; }
+.doc-pago, .doc-pago h4 { font-size: 9pt; }
+.doc-firma .cordial { font-size: 11pt; font-weight: 600; }
+.doc-firma .nombre { font-size: 9pt; }
+.doc-firma .linea { font-size: 8.4pt; }

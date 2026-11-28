@@ -5,10 +5,10 @@ import './sitio.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITIO_URL ?? 'http://localhost:5250'),
-  title: 'Florary Flowers & Events · Diseño floral en Cartagena',
-  description: 'Diseño floral para bodas, quince años, cumpleaños y eventos corporativos en Cartagena de Indias. Arcos, centros de mesa, ramos y ambientación de espacios.',
+  title: 'Florary | Flores & Eventos · Cartagena',
+  description: 'Diseños y experiencias florales para momentos inolvidables. Bodas, eventos y corporativos en Cartagena de Indias.',
   icons: { icon: '/assets/logo-verde.png' },
-  openGraph: { title: 'Florary Flowers & Events', description: 'Diseño floral para eventos en Cartagena de Indias.', images: ['/assets/logo-verde.png'], locale: 'es_CO', type: 'website' },
+  openGraph: { title: 'Florary | Flores & Eventos', description: 'Diseños y experiencias florales para momentos inolvidables · Cartagena.', images: ['/assets/logo-verde.png'], locale: 'es_CO', type: 'website' },
 };
 export const viewport: Viewport = { themeColor: '#445035', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

@@ -20,7 +20,7 @@ const PASOS = [
   ['Reserva la fecha', 'Con el 50 % confirmas tu reserva. El saldo, una semana antes del evento.'],
   ['Nosotros montamos', 'Llegamos con todo: transporte, montaje y desmontaje incluidos.'],
 ];
-const TIPOS = ['Bodas', 'Quince años', 'Cumpleaños', 'Eventos corporativos', 'Bautizos', 'Cenas privadas', 'Aniversarios'];
+const TIPOS = ['Bodas', 'Eventos', 'Corporativos', 'Bodas', 'Eventos', 'Corporativos'];
 
 export default function Inicio() {
   return (
@@ -47,9 +47,9 @@ export default function Inicio() {
             <span className="punto p1" /><span className="punto p2" /><span className="punto p3" />
           </div>
           <div className="hero-texto revelar">
-            <p className="sobretitulo">Diseño floral · Cartagena de Indias</p>
-            <h1>Flores que hacen <em>inolvidable</em> cada celebración</h1>
-            <p className="hero-sub">Bodas, quince años, cumpleaños y eventos corporativos. Diseñamos, montamos y desmontamos: tú solo disfrutas.</p>
+            <p className="sobretitulo">Florary | Flores &amp; Eventos · Cartagena</p>
+            <h1>Diseños y experiencias florales para momentos <em>inolvidables</em></h1>
+            <p className="hero-sub">Bodas · Eventos · Corporativos. Diseñamos, montamos y desmontamos: tú solo disfrutas.</p>
             <div className="hero-acciones">
               <a className="boton boton-crema" href="#cotizar">Cotizar mi evento</a>
               <a className="boton boton-linea" href="#servicios">Ver servicios</a>
@@ -100,7 +100,7 @@ export default function Inicio() {
         <section className="frase revelar">
           <Ilus nombre="rama" className="frase-rama" />
           <blockquote>“Cuidamos cada detalle, desde la primera flor hasta el último <em>desmontaje</em>.”</blockquote>
-          <p>— Florary Flowers &amp; Events</p>
+          <p>— Florary | Flores &amp; Eventos</p>
         </section>
 
         <section className="seccion" id="proceso">
@@ -161,7 +161,7 @@ export default function Inicio() {
 
       <footer className="pie">
         <img src="/assets/logo-crema.png" alt="Florary Flowers & Events" className="pie-logo" />
-        <p>Diseño floral para eventos · Cartagena de Indias</p>
+        <p>Diseños y experiencias florales para momentos inolvidables · Cartagena | Col</p>
         <p className="pie-legal">© {new Date().getFullYear()} Florary Flowers &amp; Events. Esta página no usa cookies ni guarda datos personales.</p>
       </footer>
 
