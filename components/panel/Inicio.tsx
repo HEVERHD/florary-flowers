@@ -74,7 +74,7 @@ export function Inicio() {
         </div>
       </div>
 
-      <div className="resumen">
+      <div className="kpis">
         {stats.map(({ k, v, d, i: I, href }) => (
           <Link key={k} href={href} className="resumen-tarjeta">
             <span className="resumen-k">{k}<I /></span>
