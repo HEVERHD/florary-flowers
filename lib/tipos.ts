@@ -23,6 +23,8 @@ export interface Documento {
   lugar: string;
   cobro: ConceptoCobro;
   origenNumero: number | null;
+  /** Cliente guardado al que pertenece (opcional; el nombre se guarda igual en "cliente"). */
+  clienteId?: string | null;
   items: Item[];
   creado: number;
   actualizado: number;
@@ -79,6 +81,36 @@ export interface Formula {
   redondeo: number;
 }
 
+export interface Cliente {
+  id: string;
+  nombre: string;
+  tipoDoc: '' | 'CC' | 'NIT' | 'CE' | 'PAS';
+  documento: string;
+  telefono: string;
+  correo: string;
+  ciudad: string;
+  notas: string;
+}
+
+export type EstadoSolicitud = 'nueva' | 'contactada' | 'convertida' | 'descartada';
+
+export interface Solicitud {
+  id: string;
+  nombre: string;
+  correo: string;
+  telefono: string;
+  servicio: string;
+  fechaEvento: string;
+  estiloLugar: string;
+  lugar: string;
+  invitados: string;
+  presupuesto: string;
+  mensaje: string;
+  estado: EstadoSolicitud;
+  clienteId: string | null;
+  creado: string;
+}
+
 /** Foto de evento tal como la ve el panel (URLs de Cloudinary ya armadas por el servidor). */
 export interface FotoVista {
   id: string;
@@ -126,5 +158,6 @@ export interface Datos {
   catalogo: ItemCatalogo[];
   documentos: Documento[];
   insumos: Insumo[];
+  clientes: Cliente[];
   calc: Calculo;
 }

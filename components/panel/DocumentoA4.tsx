@@ -1,14 +1,16 @@
 import { cap, dinero, fechaCorta, fechaDiaMes, fechaLarga, num, pesos } from '@/lib/formato.ts';
 import { codigoDoc, codigoOrigen, montos, nombreTipo, subtotalItem } from '@/lib/negocio.ts';
 import { numeroALetras } from '@/lib/numeroALetras.ts';
-import type { Ajustes, Documento } from '@/lib/tipos.ts';
+import type { Ajustes, Cliente, Documento } from '@/lib/tipos.ts';
+
+const SIGLA_DOC: Record<Cliente['tipoDoc'], string> = { '': '', CC: 'C.C.', NIT: 'NIT', CE: 'C.E.', PAS: 'Pasaporte' };
 
 function Dinero({ valor }: { valor: number }) {
   return <div className="dinero"><span>$</span><span>{dinero(valor)}</span></div>;
 }
 
 /** La cotización / cuenta de cobro en tamaño A4, con el diseño de la plantilla de Florary. */
-export function DocumentoA4({ doc: d, ajustes: a }: { doc: Documento; ajustes: Ajustes }) {
+export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; ajustes: Ajustes; cliente?: Cliente }) {
   const n = a.negocio;
   const m = montos(d, a.anticipoPct);
   const esCobro = d.tipo === 'cobro';
@@ -31,6 +33,7 @@ export function DocumentoA4({ doc: d, ajustes: a }: { doc: Documento; ajustes: A
     ['FECHA DEL EVENTO', fechaCorta(d.fechaEvento)],
     ['LUGAR DE EXPERIENCIA', lugar.toUpperCase()],
   ];
+  if (esCobro && cliente?.documento) datos.splice(1, 0, ['CLIENTE', `${(d.cliente || cliente.nombre).toUpperCase()} · ${[SIGLA_DOC[cliente.tipoDoc], cliente.documento].filter(Boolean).join(' ')}`]);
   const origen = esCobro ? codigoOrigen(d, a) : null;
   if (origen) datos.push(['COTIZACIÓN DE REFERENCIA', origen]);
   const politicas = String(a.politicas || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);

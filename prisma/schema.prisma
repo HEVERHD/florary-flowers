@@ -89,8 +89,56 @@ model Negocio {
   catalogo   Catalogo[]
   insumos    Insumo[]
   fotos      Foto[]
+  clientes   Cliente[]
+  solicitudes Solicitud[]
 
   @@map("negocio")
+}
+
+/// Clientes guardados (datos personales: solo detrás del login y con RLS).
+model Cliente {
+  negocioId   String   @db.Uuid
+  id          String
+  nombre      String
+  tipoDoc     String   @default("")
+  documento   String   @default("")
+  telefono    String   @default("")
+  correo      String   @default("")
+  ciudad      String   @default("")
+  notas       String   @default("")
+  creado      DateTime @default(now())
+  actualizado DateTime @updatedAt
+  negocio     Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, id])
+  @@map("cliente")
+}
+
+/// Solicitudes que llegan desde el formulario de la página pública (con autorización de datos).
+model Solicitud {
+  negocioId   String   @db.Uuid
+  id          String
+  nombre      String
+  correo      String
+  telefono    String
+  servicio    String
+  fechaEvento String   @default("")
+  estiloLugar String   @default("")
+  lugar       String   @default("")
+  invitados   String   @default("")
+  presupuesto String   @default("")
+  mensaje     String   @default("")
+  /// nueva | contactada | convertida | descartada
+  estado      String   @default("nueva")
+  clienteId   String?
+  autorizaDatos Boolean
+  creado      DateTime @default(now())
+  actualizado DateTime @updatedAt
+  negocio     Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, id])
+  @@index([negocioId, estado, creado])
+  @@map("solicitud")
 }
 
 /// Fotos de eventos para el carrusel de la página pública.

@@ -113,6 +113,25 @@ export function Editor() {
     }
   }
 
+  const clienteVinculado = d.clienteId ? datos.clientes.find((c) => c.id === d.clienteId) : undefined;
+  function cambiarCliente(texto: string) {
+    const c = datos!.clientes.find((x) => x.nombre.trim().toLowerCase() === texto.trim().toLowerCase());
+    cambiar((doc) => {
+      doc.cliente = texto;
+      if (c) doc.clienteId = c.id;
+      else if (doc.clienteId && clienteVinculado && clienteVinculado.nombre !== texto) doc.clienteId = null;
+    });
+  }
+  function guardarComoCliente() {
+    const id = uid();
+    mutar((dt) => {
+      dt.clientes.unshift({ id, nombre: d!.cliente.trim(), tipoDoc: '', documento: '', telefono: '', correo: '', ciudad: 'Cartagena', notas: '' });
+      const doc = dt.documentos.find((x) => x.id === d!.id);
+      if (doc) doc.clienteId = id;
+    }, true);
+    avisar('Cliente guardado. Completa su documento y teléfono en Clientes.');
+  }
+
   const txt = (clave: 'cliente' | 'evento' | 'lugar', props: Record<string, string> = {}) => (id: string) => (
     <input id={id} type="text" value={d[clave]} {...props} onChange={(e) => cambiar((doc) => { doc[clave] = e.target.value; })} />
   );
@@ -123,7 +142,7 @@ export function Editor() {
   return (
     <div>
       <div className="editor-barra">
-        <Link className="btn icono" href="/panel" aria-label="Volver" title="Volver">←</Link>
+        <Link className="btn icono" href={d.tipo === 'cobro' ? '/panel/cobros' : '/panel/cotizaciones'} aria-label="Volver" title="Volver">←</Link>
         <h1 className="titulo">{nombreTipo(d)} <span className="codigo">{codigo}</span></h1>
         <SelectorEstado doc={d} />
         <div className="acciones">
@@ -149,7 +168,15 @@ export function Editor() {
           <section className="card">
             <h2 className="seccion">Datos del evento</h2>
             <div className="grid dos">
-              <Campo etiqueta="Cliente / solicitud" completo render={txt('cliente', { placeholder: 'Nombre del cliente', autoComplete: 'off' })} />
+              <Campo etiqueta="Cliente / solicitud" completo render={(id) => (
+                <>
+                  <input id={id} type="text" list="lista-clientes" autoComplete="off" placeholder="Escribe o elige un cliente guardado" value={d.cliente} onChange={(e) => cambiarCliente(e.target.value)} />
+                  <datalist id="lista-clientes">{datos.clientes.map((c) => <option key={c.id} value={c.nombre}>{[c.documento, c.telefono].filter(Boolean).join(' · ')}</option>)}</datalist>
+                  {clienteVinculado
+                    ? <p className="ayuda cliente-vinculo">✓ Cliente guardado{clienteVinculado.documento ? ` · ${clienteVinculado.tipoDoc || 'Doc.'} ${clienteVinculado.documento}` : ''}{clienteVinculado.telefono ? ` · ${clienteVinculado.telefono}` : ''} · <Link href="/panel/clientes">ver clientes</Link></p>
+                    : d.cliente.trim().length > 1 && <button type="button" className="enlace-cliente" onClick={guardarComoCliente}>+ Guardar “{d.cliente.trim()}” como cliente</button>}
+                </>
+              )} />
               <Campo etiqueta="Tipo de evento" render={txt('evento', { list: 'lista-eventos', placeholder: 'Cumpleaños, boda…' })} />
               <Campo etiqueta="Fecha del evento" render={fch('fechaEvento')} />
               <Campo etiqueta="Lugar" completo render={(id) => (
@@ -259,7 +286,7 @@ export function Editor() {
         </div>
 
         <div className="preview-col">
-          <VistaPrevia doc={d} ajustes={datos.ajustes} visible={vista === 'pdf'} />
+          <VistaPrevia doc={d} ajustes={datos.ajustes} cliente={clienteVinculado} visible={vista === 'pdf'} />
         </div>
       </div>
     </div>

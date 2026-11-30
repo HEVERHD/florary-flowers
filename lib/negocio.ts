@@ -49,21 +49,26 @@ export const nombreArchivo = (d: Documento, a?: Prefijos): string =>
  * Toma el siguiente consecutivo de un tipo. Nunca repite uno existente: usa el mayor entre el
  * contador de Ajustes y (último número usado + 1), por si el contador quedó atrás.
  */
-export function tomarConsecutivo(datos: Datos, tipo: Documento['tipo']): number {
+export function proximoConsecutivo(datos: Datos, tipo: Documento['tipo']): number {
   const a = datos.ajustes;
   const maximo = datos.documentos.filter((x) => x.tipo === tipo).reduce((m, x) => Math.max(m, num(x.numero)), 0);
   const contador = num(tipo === 'cobro' ? a.siguienteCobro : a.siguienteNumero) || 1;
-  const n = Math.max(contador, maximo + 1);
+  return Math.max(contador, maximo + 1);
+}
+
+export function tomarConsecutivo(datos: Datos, tipo: Documento['tipo']): number {
+  const a = datos.ajustes;
+  const n = proximoConsecutivo(datos, tipo);
   if (tipo === 'cobro') a.siguienteCobro = n + 1;
   else a.siguienteNumero = n + 1;
   return n;
 }
 
-export function nuevoDocumento(datos: Datos): Documento {
+export function nuevoDocumento(datos: Datos, tipo: Documento['tipo'] = 'cotizacion'): Documento {
   const d: Documento = {
-    id: uid(), tipo: 'cotizacion', numero: tomarConsecutivo(datos, 'cotizacion'), estado: 'borrador',
+    id: uid(), tipo, numero: tomarConsecutivo(datos, tipo), estado: 'borrador',
     fechaDoc: hoyISO(), cliente: '', fechaSolicitud: hoyISO(), evento: '', fechaEvento: '', lugar: '',
-    cobro: 'total', origenNumero: null, items: [], creado: Date.now(), actualizado: Date.now(),
+    cobro: tipo === 'cobro' ? 'anticipo' : 'total', origenNumero: null, items: [], creado: Date.now(), actualizado: Date.now(),
   };
   datos.documentos.unshift(d);
   return d;

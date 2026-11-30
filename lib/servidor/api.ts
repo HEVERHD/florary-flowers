@@ -1,5 +1,5 @@
 import { SyncSchema, type SyncBody } from '../esquemas.ts';
-import type { Ajustes, Documento, Insumo, ItemCatalogo } from '../tipos.ts';
+import type { Ajustes, Cliente, Documento, Insumo, ItemCatalogo } from '../tipos.ts';
 
 /**
  * Núcleo de la API, sin dependencias de Next, Prisma ni Better Auth (se inyectan),
@@ -13,6 +13,7 @@ export interface DatosNegocio {
   documentos: Documento[];
   catalogo: ItemCatalogo[];
   insumos: Insumo[];
+  clientes: Cliente[];
 }
 
 export interface Deps {

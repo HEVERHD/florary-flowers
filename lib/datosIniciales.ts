@@ -68,6 +68,7 @@ export function normalizar(entrada: unknown): Datos | null {
     catalogo: d.catalogo,
     documentos: d.documentos,
     insumos: Array.isArray(d.insumos) ? d.insumos : [],
+    clientes: Array.isArray(d.clientes) ? d.clientes : [],
     calc: d.calc && Array.isArray(d.calc.componentes) ? d.calc : calcVacio(),
   };
 }

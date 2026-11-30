@@ -163,7 +163,7 @@ export default async function Inicio() {
             <div className="cotizar-info">
               <p className="sobretitulo oscuro">Cotiza sin compromiso</p>
               <h2>Hablemos de tu <em>evento</em></h2>
-              <p>Escríbenos directo o completa el formulario y te abrimos WhatsApp con el mensaje listo. No guardamos tu información en esta página.</p>
+              <p>Escríbenos directo o cuéntanos de tu evento en el formulario: lo recibimos de inmediato y te dejamos el mensaje listo para seguir por WhatsApp.</p>
               <div className="contacto-acciones">
                 <a className="boton boton-whatsapp" href={SALUDO} target="_blank" rel="noopener noreferrer"><IconoWhatsApp />Escríbenos por WhatsApp</a>
                 <a className="boton boton-borde" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
@@ -211,7 +211,7 @@ export default async function Inicio() {
       <footer className="pie">
         <img src="/assets/logo-crema.png" alt="Florary Flowers & Events" className="pie-logo" />
         <p>Diseños y experiencias florales para momentos inolvidables · Cartagena | Col</p>
-        <p className="pie-legal">© {new Date().getFullYear()} Florary Flowers &amp; Events. Esta página no usa cookies ni guarda datos personales.</p>
+        <p className="pie-legal">© {new Date().getFullYear()} Florary Flowers &amp; Events. Esta página no usa cookies. Los datos del formulario se usan solo para responder tu solicitud · <a href="/privacidad">Política de datos</a></p>
         {/* Panel en otro layout raíz: <a> normal (carga completa), no <Link>. El panel exige Google + lista de miembros. */}
         <a className="pie-acceso" href="/panel" rel="nofollow">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>

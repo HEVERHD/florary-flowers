@@ -28,7 +28,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
     const sesion = await auth().api.getSession({ headers: h }).catch(() => null);
     if (!sesion) contenido = <Suspense><Login /></Suspense>;
     else if (!(await buscarMiembro(sesion.user.email).catch(() => null))) contenido = <SinAcceso email={sesion.user.email} />;
-    else contenido = <Shell usuario={sesion.user.name || sesion.user.email}>{children}</Shell>;
+    else contenido = <Shell usuario={sesion.user.name || sesion.user.email} correo={sesion.user.email}>{children}</Shell>;
   }
   return (
     <html lang="es" className={clasesFuentes}>

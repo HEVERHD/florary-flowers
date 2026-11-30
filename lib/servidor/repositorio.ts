@@ -1,5 +1,5 @@
 import type { SyncBody } from '../esquemas.ts';
-import type { Ajustes, Documento, Insumo, ItemCatalogo } from '../tipos.ts';
+import type { Ajustes, Cliente, Documento, Insumo, ItemCatalogo } from '../tipos.ts';
 import type { DatosNegocio } from './api.ts';
 import { conNegocio } from './db.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
@@ -9,11 +9,12 @@ const ordenNuevo = () => Math.floor(Date.now() / 1000) - 1_767_225_600;
 
 export function leerNegocio(negocioId: string): Promise<DatosNegocio> {
   return conNegocio(negocioId, async (tx) => {
-    const [negocio, documentos, catalogo, insumos] = await Promise.all([
+    const [negocio, documentos, catalogo, insumos, clientes] = await Promise.all([
       tx.negocio.findUnique({ where: { id: negocioId }, select: { ajustes: true } }),
       tx.documento.findMany({ select: { contenido: true } }),
       tx.catalogo.findMany({ orderBy: { orden: 'desc' } }),
       tx.insumo.findMany({ orderBy: { orden: 'desc' } }),
+      tx.cliente.findMany({ orderBy: { nombre: 'asc' } }),
     ]);
     if (!negocio) throw new Error('negocio no visible');
     return {
@@ -26,6 +27,10 @@ export function leerNegocio(negocioId: string): Promise<DatosNegocio> {
       insumos: insumos.map((i): Insumo => ({
         id: i.id, categoria: i.categoria as Insumo['categoria'], nombre: i.nombre, precio: i.precio,
         unidad: i.unidad, porPaquete: i.porPaquete, revisar: i.revisar,
+      })),
+      clientes: clientes.map((c): Cliente => ({
+        id: c.id, nombre: c.nombre, tipoDoc: c.tipoDoc as Cliente['tipoDoc'], documento: c.documento,
+        telefono: c.telefono, correo: c.correo, ciudad: c.ciudad, notas: c.notas,
       })),
     };
   });
@@ -55,5 +60,11 @@ export function escribirCambios(negocioId: string, c: SyncBody): Promise<void> {
       await tx.insumo.upsert({ where: { negocioId_id: { negocioId, id: i.id } }, create: { negocioId, id: i.id, orden: ordenNuevo(), ...campos }, update: campos });
     }
     if (c.insumos.borrar.length) await tx.insumo.deleteMany({ where: { id: { in: c.insumos.borrar } } });
+
+    for (const cl of c.clientes.guardar) {
+      const { id, ...campos } = cl;
+      await tx.cliente.upsert({ where: { negocioId_id: { negocioId, id } }, create: { negocioId, id, ...campos }, update: campos });
+    }
+    if (c.clientes.borrar.length) await tx.cliente.deleteMany({ where: { id: { in: c.clientes.borrar } } });
   });
 }

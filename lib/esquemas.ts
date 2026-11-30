@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ESTILOS_LUGAR, INVITADOS, PREFIJOS_PAIS, PRESUPUESTOS, SERVICIOS } from './opcionesSolicitud.ts';
 
 /** Esquemas de validación para todo lo que entra por la API (SEC: validación con esquema). */
 const texto = (max: number) => z.string().max(max);
@@ -27,6 +28,7 @@ export const DocumentoSchema = z.object({
   lugar: texto(300),
   cobro: z.enum(['total', 'anticipo', 'saldo']),
   origenNumero: z.number().int().nullable(),
+  clienteId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).nullable().optional(),
   items: z.array(ItemSchema).max(500),
   creado: z.number(),
   actualizado: z.number(),
@@ -93,7 +95,19 @@ const cambios = <T extends z.ZodTypeAny>(s: T) =>
   z.object({ guardar: z.array(s).max(2000).default([]), borrar: z.array(id).max(2000).default([]) }).default({ guardar: [], borrar: [] });
 
 /** Cuerpo de POST /api/sync: solo lo que cambió desde la última sincronización. */
+export const ClienteSchema = z.object({
+  id,
+  nombre: texto(200),
+  tipoDoc: z.enum(['', 'CC', 'NIT', 'CE', 'PAS']),
+  documento: texto(30),
+  telefono: texto(30),
+  correo: texto(200),
+  ciudad: texto(100),
+  notas: texto(2000),
+});
+
 export const SyncSchema = z.object({
+  clientes: cambios(ClienteSchema),
   documentos: cambios(DocumentoSchema),
   catalogo: cambios(CatalogoSchema),
   insumos: cambios(InsumoSchema),
@@ -102,7 +116,35 @@ export const SyncSchema = z.object({
 
 export type SyncBody = z.infer<typeof SyncSchema>;
 
-export const CATEGORIAS_FOTO = ['', 'Bodas', 'Eventos', 'Corporativos', 'Otros'] as const;
+/* ---------- Solicitudes ---------- */
+const opcion = <T extends readonly [string, ...string[]]>(lista: T) => z.enum(lista);
+
+/** Formulario público: lo que manda un visitante. El negocio NUNCA viene del cliente. */
+export const SolicitudPublicaSchema = z.object({
+  nombre: z.string().trim().min(2).max(120),
+  correo: z.string().trim().max(200).email(),
+  prefijo: z.enum(PREFIJOS_PAIS.map((p) => p.codigo) as [string, ...string[]]),
+  telefono: z.string().trim().regex(/^[0-9 ()-]{6,20}$/),
+  servicio: opcion(SERVICIOS),
+  fechaEvento: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
+  estiloLugar: opcion(ESTILOS_LUGAR),
+  lugar: z.string().trim().max(200).default(''),
+  invitados: opcion(INVITADOS),
+  presupuesto: opcion(PRESUPUESTOS),
+  mensaje: z.string().trim().max(1500).default(''),
+  autorizaDatos: z.literal(true),
+  /** Trampa para bots: debe llegar vacío. */
+  sitioWeb: z.string().max(200).optional(),
+}).strict();
+export type SolicitudPublica = z.infer<typeof SolicitudPublicaSchema>;
+
+export const SolicitudCambioSchema = z.object({
+  estado: z.enum(['nueva', 'contactada', 'convertida', 'descartada']).optional(),
+  clienteId: z.union([id, z.null()]).optional(),
+}).strict();
+export type SolicitudCambio = z.infer<typeof SolicitudCambioSchema>;
+
+export const CATEGORIAS_FOTO =['', 'Bodas', 'Eventos', 'Corporativos', 'Otros'] as const;
 
 /** Cambios permitidos a una foto desde el panel. */
 export const FotoCambioSchema = z.object({

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { calcVacio, normalizar } from './datosIniciales.ts';
-import type { Ajustes, Calculo, Datos, Documento, Insumo, ItemCatalogo } from './tipos.ts';
+import type { Ajustes, Calculo, Cliente, Datos, Documento, Insumo, ItemCatalogo } from './tipos.ts';
 
 /**
  * Almacén del panel.
@@ -26,13 +26,14 @@ let estadoSync: EstadoSync = 'cargando';
 const oyentesSync = new Set<() => void>();
 
 // Última versión confirmada por el servidor (id → JSON) para calcular diferencias.
-let base = { documentos: new Map<string, string>(), catalogo: new Map<string, string>(), insumos: new Map<string, string>(), ajustes: '' };
+let base = { documentos: new Map<string, string>(), catalogo: new Map<string, string>(), insumos: new Map<string, string>(), clientes: new Map<string, string>(), ajustes: '' };
 
 function fijarBase(d: Datos) {
   base = {
     documentos: new Map(d.documentos.map((x) => [x.id, JSON.stringify(x)])),
     catalogo: new Map(d.catalogo.map((x) => [x.id, JSON.stringify(x)])),
     insumos: new Map(d.insumos.map((x) => [x.id, JSON.stringify(x)])),
+    clientes: new Map(d.clientes.map((x) => [x.id, JSON.stringify(x)])),
     ajustes: JSON.stringify(d.ajustes),
   };
 }
@@ -87,9 +88,10 @@ function diferencias(d: Datos) {
     documentos: cambio<Documento>(d.documentos, base.documentos),
     catalogo: cambio<ItemCatalogo>(d.catalogo, base.catalogo),
     insumos: cambio<Insumo>(d.insumos, base.insumos),
+    clientes: cambio<Cliente>(d.clientes, base.clientes),
     ...(JSON.stringify(d.ajustes) !== base.ajustes ? { ajustes: d.ajustes as Ajustes } : {}),
   };
-  const vacio = !cuerpo.ajustes && (['documentos', 'catalogo', 'insumos'] as const).every((k) => !cuerpo[k].guardar.length && !cuerpo[k].borrar.length);
+  const vacio = !cuerpo.ajustes && (['documentos', 'catalogo', 'insumos', 'clientes'] as const).every((k) => !cuerpo[k].guardar.length && !cuerpo[k].borrar.length);
   return vacio ? null : cuerpo;
 }
 
@@ -100,7 +102,7 @@ async function sincronizar(): Promise<void> {
   if (!cuerpo) { ponerSync('guardado'); return; }
   const enviado = JSON.stringify(cuerpo);
   // Lo que se envía queda como nueva base solo si el servidor lo confirma.
-  const instantanea = structuredClone({ documentos: datos.documentos, catalogo: datos.catalogo, insumos: datos.insumos, ajustes: datos.ajustes });
+  const instantanea = structuredClone({ documentos: datos.documentos, catalogo: datos.catalogo, insumos: datos.insumos, clientes: datos.clientes, ajustes: datos.ajustes });
   enCurso = true;
   ponerSync('guardando');
   try {

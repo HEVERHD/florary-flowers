@@ -9,6 +9,8 @@ import type { DepsLugares } from './apiLugares.ts';
 import { buscarLugares, calcularDistancia, claveMaps } from './mapas.ts';
 import { conNegocio } from './db.ts';
 import type { Ajustes } from '../tipos.ts';
+import type { DepsSolicitudPublica, DepsSolicitudes } from './apiSolicitudes.ts';
+import { actualizarSolicitud, borrarSolicitud, guardarSolicitud, listarSolicitudes } from './solicitudesRepo.ts';
 
 const limite = crearLimitador(120, 60_000);
 
@@ -38,6 +40,28 @@ export const depsFotos: DepsFotos = {
   actualizar: actualizarFoto,
   borrar: borrarFoto,
   disponible: () => configCloudinary() !== null,
+};
+
+/* ---------- Solicitudes del formulario público ---------- */
+const limiteSolicitudIp = crearLimitador(5, 15 * 60_000); // 5 envíos por IP cada 15 min
+const limiteSolicitudDia = crearLimitador(200, 24 * 60 * 60_000); // tope global diario (anti-abuso)
+
+export const depsSolicitudPublica: DepsSolicitudPublica = {
+  negocioId: () => (process.env.FLORARY_NEGOCIO_ID ?? '').replace(/^"|"$/g, '').trim() || null,
+  guardar: guardarSolicitud,
+  limiteIp: limiteSolicitudIp,
+  limiteDia: () => limiteSolicitudDia('global'),
+  origenPublico: depsReales.origenPublico,
+};
+
+export const depsSolicitudes: DepsSolicitudes = {
+  sesion: depsReales.sesion,
+  miembro: depsReales.miembro,
+  limite: depsReales.limite,
+  origenPublico: depsReales.origenPublico,
+  listar: listarSolicitudes,
+  actualizar: actualizarSolicitud,
+  borrar: borrarSolicitud,
 };
 
 // Autocompletar dispara una consulta por pausa al escribir: límite generoso pero acotado.

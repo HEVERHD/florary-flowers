@@ -12,7 +12,7 @@ function deps(extra: Partial<Deps> = {}) {
   const d: Deps = {
     sesion: async (req) => (req.headers.get('cookie') === 'sesion=ok' ? { email: 'Mama@Gmail.com' } : req.headers.get('cookie') === 'sesion=intrusa' ? { email: 'otra@gmail.com' } : null),
     miembro: async (email) => (email.toLowerCase() === 'mama@gmail.com' ? { negocioId: NEGOCIO_A, rol: 'editor' } : null),
-    leer: async () => ({ ajustes: AJUSTES_INICIALES, documentos: [], catalogo: [], insumos: [] }),
+    leer: async () => ({ ajustes: AJUSTES_INICIALES, documentos: [], catalogo: [], insumos: [], clientes: [] }),
     escribir: async (negocioId, cambios) => { escrituras.push({ negocioId, cambios }); },
     limite: () => true,
     ...extra,

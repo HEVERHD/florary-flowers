@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import type { Ajustes, Documento } from '@/lib/tipos.ts';
+import type { Ajustes, Cliente, Documento } from '@/lib/tipos.ts';
 import { DocumentoA4 } from './DocumentoA4.tsx';
 
 /** Muestra el A4 escalado al ancho disponible (la escala se aplica por CSSOM, compatible con la CSP). */
-export function VistaPrevia({ doc, ajustes, visible }: { doc: Documento; ajustes: Ajustes; visible: boolean }) {
+export function VistaPrevia({ doc, ajustes, cliente, visible }: { doc: Documento; ajustes: Ajustes; cliente?: Cliente; visible: boolean }) {
   const marco = useRef<HTMLDivElement>(null);
   const escala = useRef<HTMLDivElement>(null);
 
@@ -34,7 +34,7 @@ export function VistaPrevia({ doc, ajustes, visible }: { doc: Documento; ajustes
 
   return (
     <div className="preview-marco" ref={marco}>
-      <div className="preview-escala" ref={escala}><DocumentoA4 doc={doc} ajustes={ajustes} /></div>
+      <div className="preview-escala" ref={escala}><DocumentoA4 doc={doc} ajustes={ajustes} cliente={cliente} /></div>
     </div>
   );
 }
