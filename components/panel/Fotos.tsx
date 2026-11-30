@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { avisar } from '@/lib/almacen.ts';
 import type { FotoVista } from '@/lib/tipos.ts';
 import { Icono } from './ui.tsx';
+import { confirmar } from './Confirmar.tsx';
 
 const CATEGORIAS = ['', 'Bodas', 'Eventos', 'Corporativos', 'Otros'];
 const MAX_MB = 15;
@@ -77,7 +78,7 @@ export function Fotos() {
   }
 
   async function borrar(f: FotoVista) {
-    if (!confirm('¿Eliminar esta foto? Se borra también de Cloudinary y no se puede deshacer.')) return;
+    if (!(await confirmar({ titulo: '¿Eliminar esta foto?', mensaje: 'Dejará de verse en la página y se borrará de tu galería. Esta acción no se puede deshacer.', aceptar: 'Sí, eliminar', cancelar: 'No, conservarla', peligro: true, imagen: f.miniatura }))) return;
     const r = await fetch(`/api/fotos/${encodeURIComponent(f.id)}`, { method: 'DELETE' });
     if (r.ok) { setFotos((x) => x?.filter((y) => y.id !== f.id) ?? null); avisar('Foto eliminada.'); }
     else avisar(await mensajeError(r));

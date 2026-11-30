@@ -8,6 +8,7 @@ import { authCliente } from '@/lib/authCliente.ts';
 import { nombreArchivo } from '@/lib/negocio.ts';
 import { DocumentoA4 } from './DocumentoA4.tsx';
 import { Icono, Toast } from './ui.tsx';
+import { DialogoConfirmacion } from './Confirmar.tsx';
 
 /** Nombre de quien inició sesión (para el saludo del inicio). */
 const UsuarioContexto = createContext('');
@@ -120,6 +121,7 @@ export function Shell({ children, usuario, correo }: { children: ReactNode; usua
       </div>
       <ZonaImpresion />
       <Toast />
+      <DialogoConfirmacion />
     </>
   );
 }

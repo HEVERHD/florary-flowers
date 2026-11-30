@@ -8,6 +8,7 @@ import { codigoDoc } from '@/lib/negocio.ts';
 import type { Ajustes as TAjustes, Formula } from '@/lib/tipos.ts';
 import { CampoLugar } from './CampoLugar.tsx';
 import { Campo, Cargando } from './ui.tsx';
+import { confirmar } from './Confirmar.tsx';
 
 type Seccion = 'negocio' | 'pago' | 'firmante';
 const FIRMA_VALIDA = /^data:image\/(png|jpeg|webp);base64,/;
@@ -71,7 +72,7 @@ export function Ajustes() {
     try { leido = JSON.parse(await f.text()); } catch { avisar('El archivo no es un respaldo válido.'); return; }
     const nuevos = normalizar(leido);
     if (!nuevos) { avisar('El archivo no es un respaldo de Florary.'); return; }
-    if (!confirm('Esto reemplaza todos los datos actuales por los del respaldo. ¿Continuar?')) return;
+    if (!(await confirmar({ titulo: '¿Restaurar este respaldo?', mensaje: 'Tus datos actuales se reemplazarán por los del archivo.', aceptar: 'Sí, restaurar', peligro: true }))) return;
     const actuales = obtener();
     // Un respaldo sin insumos no debe borrar los insumos guardados; el borrador de la calculadora es del dispositivo.
     if (!Array.isArray((leido as { insumos?: unknown }).insumos)) nuevos.insumos = actuales.insumos;

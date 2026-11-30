@@ -12,6 +12,7 @@ import type { ConceptoCobro, Documento, Item } from '@/lib/tipos.ts';
 import { CampoLugar } from './CampoLugar.tsx';
 import { Campo, Cargando, Icono, InputDinero, SelectorEstado } from './ui.tsx';
 import { VistaPrevia } from './VistaPrevia.tsx';
+import { confirmar } from './Confirmar.tsx';
 
 const EVENTOS = ['Cumpleaños', 'Boda', 'Quince años', 'Bautizo', 'Primera comunión', 'Grado', 'Aniversario', 'Evento corporativo', 'Baby shower', 'Cena privada'];
 
@@ -76,10 +77,10 @@ export function Editor() {
   // Guardar un arreglo cotizado en el catálogo para reutilizarlo (mismo texto = mismo ítem).
   const clave = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
   const enCatalogo = (it: Item) => datos.catalogo.find((c) => clave(c.descripcion) === clave(it.descripcion));
-  const guardarEnCatalogo = (it: Item) => {
+  const guardarEnCatalogo = async (it: Item) => {
     const existente = enCatalogo(it);
     if (existente && existente.precio === it.unitario) { avisar('Ese arreglo ya está en el catálogo.'); return; }
-    if (existente && !confirm(`El catálogo tiene este arreglo a ${pesos(existente.precio)}. ¿Actualizar a ${pesos(it.unitario)}?`)) return;
+    if (existente && !(await confirmar({ titulo: '¿Actualizar el precio en el catálogo?', mensaje: `Este arreglo está en el catálogo a ${pesos(existente.precio)}. Quedará en ${pesos(it.unitario)}.`, aceptar: 'Sí, actualizar' }))) return;
     mutar((dt) => {
       const c = dt.catalogo.find((x) => clave(x.descripcion) === clave(it.descripcion));
       if (c) c.precio = it.unitario;
@@ -100,14 +101,14 @@ export function Editor() {
     catch { window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener'); }
   }
 
-  function masAcciones(v: string) {
+  async function masAcciones(v: string) {
     if (v === 'cobro') {
       let id = ''; mutar((dt) => { id = crearCobro(dt, d!).id; }, true);
       router.push(`/panel/doc?id=${id}`); avisar('Cuenta de cobro creada.');
     } else if (v === 'duplicar') {
       let id = ''; mutar((dt) => { id = duplicar(dt, d!).id; }, true);
       router.push(`/panel/doc?id=${id}`); avisar('Documento duplicado.');
-    } else if (v === 'borrar' && confirm(`¿Eliminar ${nombreTipo(d!).toLowerCase()} ${codigo}? No se puede deshacer.`)) {
+    } else if (v === 'borrar' && await confirmar({ titulo: `¿Eliminar ${nombreTipo(d!).toLowerCase()} ${codigo}?`, mensaje: d!.cliente ? `De ${d!.cliente}. Esta acción no se puede deshacer.` : 'Esta acción no se puede deshacer.', aceptar: 'Sí, eliminar', peligro: true })) {
       mutar((dt) => { dt.documentos = dt.documentos.filter((x) => x.id !== d!.id); }, true);
       router.push('/panel'); avisar('Documento eliminado.');
     }

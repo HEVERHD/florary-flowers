@@ -7,6 +7,7 @@ import { num, sinTildes, uid } from '@/lib/formato.ts';
 import { CATEGORIAS } from '@/lib/formula.ts';
 import type { CategoriaInsumo } from '@/lib/tipos.ts';
 import { Cargando, Icono, InputDinero } from './ui.tsx';
+import { confirmar } from './Confirmar.tsx';
 
 const UNIDADES = ['PQ', 'DOC', 'UND', 'TALLO', 'ROLLO', 'COPA'];
 
@@ -114,8 +115,8 @@ export function Catalogo() {
                       onChange={(e) => mutar(() => { i.porPaquete = num(e.target.value) || 1; i.revisar = false; })} />
                   </div>
                 ) : <span className="ayuda">—</span>}
-                <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar" onClick={() => {
-                  if (confirm(`¿Eliminar "${i.nombre}" de los insumos?`)) mutar((dt) => { dt.insumos = dt.insumos.filter((x) => x.id !== i.id); });
+                <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar" onClick={async () => {
+                  if (await confirmar({ titulo: `¿Eliminar "${i.nombre}"?`, mensaje: 'Saldrá de tu lista de insumos. Los cálculos ya guardados no cambian.', aceptar: 'Sí, eliminar', peligro: true })) mutar((dt) => { dt.insumos = dt.insumos.filter((x) => x.id !== i.id); });
                 }}><Icono.borrar /></button>
               </div>
             ))}
@@ -151,8 +152,8 @@ export function Catalogo() {
             </div>
             <input type="text" list="cat-categorias" placeholder="Categoría" aria-label="Categoría" value={c.categoria} onChange={(e) => mutar(() => { c.categoria = e.target.value; })} />
             <InputDinero className="precio" aria-label="Precio" valor={c.precio} onCambio={(v) => mutar(() => { c.precio = v; })} />
-            <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar" onClick={() => {
-              if (confirm('¿Eliminar este ítem del catálogo? Las cotizaciones ya hechas no cambian.')) mutar((dt) => { dt.catalogo = dt.catalogo.filter((x) => x.id !== c.id); });
+            <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar" onClick={async () => {
+              if (await confirmar({ titulo: '¿Eliminar este ítem del catálogo?', mensaje: c.descripcion ? `“${c.descripcion}”. Las cotizaciones ya hechas no cambian.` : 'Las cotizaciones ya hechas no cambian.', aceptar: 'Sí, eliminar', peligro: true })) mutar((dt) => { dt.catalogo = dt.catalogo.filter((x) => x.id !== c.id); });
             }}><Icono.borrar /></button>
           </div>
         ))}

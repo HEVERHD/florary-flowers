@@ -11,6 +11,7 @@ import { codigoDoc, nuevoDocumento } from '@/lib/negocio.ts';
 import type { Componente, Datos, ModoCalculo } from '@/lib/tipos.ts';
 import { CampoLugar } from './CampoLugar.tsx';
 import { Campo, Cargando, Icono } from './ui.tsx';
+import { confirmar } from './Confirmar.tsx';
 
 const fmtDec = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 1 });
 
@@ -96,8 +97,8 @@ export function Calculadora() {
     avisar(enCatalogo ? 'Precio actualizado en el catálogo.' : 'Guardado en el catálogo con su receta.');
   };
 
-  const nuevoCalculo = () => {
-    if (c.componentes.length && !confirm('¿Empezar un cálculo nuevo? Se borra el actual.')) return;
+  const nuevoCalculo = async () => {
+    if (c.componentes.length && !(await confirmar({ titulo: '¿Empezar un cálculo nuevo?', mensaje: 'Se borrará el cálculo que tienes en pantalla.', aceptar: 'Sí, empezar' }))) return;
     mutar((dt) => { dt.calc = calcVacio(c.modo); }, true);
   };
 

@@ -7,6 +7,7 @@ import { fechaConAnio, sinTildes, uid } from '@/lib/formato.ts';
 import { nuevoDocumento } from '@/lib/negocio.ts';
 import type { Cliente, Datos, EstadoSolicitud, Solicitud } from '@/lib/tipos.ts';
 import { Cargando, Icono } from './ui.tsx';
+import { confirmar } from './Confirmar.tsx';
 
 const TIPOS_DOC: [Cliente['tipoDoc'], string][] = [['', 'Doc.'], ['CC', 'C.C.'], ['NIT', 'NIT'], ['CE', 'C.E.'], ['PAS', 'Pasaporte']];
 const ESTADOS: { clave: EstadoSolicitud | 'todas'; texto: string }[] = [
@@ -94,7 +95,7 @@ export function Clientes() {
   }
 
   async function borrarSolicitud(s: Solicitud) {
-    if (!confirm(`¿Eliminar la solicitud de ${s.nombre}? Se borran sus datos y no se puede deshacer.`)) return;
+    if (!(await confirmar({ titulo: `¿Eliminar la solicitud de ${s.nombre}?`, mensaje: 'Se borrarán sus datos y no se puede deshacer.', aceptar: 'Sí, eliminar', peligro: true }))) return;
     const r = await fetch(`/api/solicitudes/${encodeURIComponent(s.id)}`, { method: 'DELETE' });
     if (r.ok) { setSolicitudes((x) => x?.filter((y) => y.id !== s.id) ?? null); avisar('Solicitud eliminada.'); }
     else avisar('No se pudo eliminar.');
@@ -208,8 +209,8 @@ export function Clientes() {
                 <span className="ayuda">{cotizacionesDe(c)} {cotizacionesDe(c) === 1 ? 'documento' : 'documentos'}</span>
                 <div className="acciones">
                   <button className="btn primario chico" type="button" onClick={() => cotizarCliente(c)}>Cotizar</button>
-                  <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar cliente" onClick={() => {
-                    if (confirm(`¿Eliminar a ${c.nombre}? Sus cotizaciones se conservan.`)) mutar((dt) => { dt.clientes = dt.clientes.filter((x) => x.id !== c.id); });
+                  <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar cliente" onClick={async () => {
+                    if (await confirmar({ titulo: `¿Eliminar a ${c.nombre}?`, mensaje: 'Sus cotizaciones y cuentas de cobro se conservan.', aceptar: 'Sí, eliminar', peligro: true })) mutar((dt) => { dt.clientes = dt.clientes.filter((x) => x.id !== c.id); });
                   }}><Icono.borrar /></button>
                 </div>
               </div>
