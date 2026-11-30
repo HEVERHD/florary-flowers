@@ -143,7 +143,7 @@ export default async function Inicio() {
         <section className="eventos" id="eventos">
           <div className="eventos-texto revelar">
             <p className="sobretitulo">Inspiración</p>
-            <h2>Mira nuestros montajes <em>reales</em></h2>
+            <h2>Nuestros montajes <em>reales</em></h2>
             <p>Publicamos cada evento en Instagram: arcos, centros de mesa, balcones y escaleras floridas en Cartagena.</p>
             <a className="boton boton-crema" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Ver @{NEGOCIO.instagram}</a>
           </div>
