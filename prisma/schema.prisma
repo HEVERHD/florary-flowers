@@ -91,6 +91,7 @@ model Negocio {
   fotos      Foto[]
   clientes   Cliente[]
   solicitudes Solicitud[]
+  usoAsistente AsistenteUso[]
 
   @@map("negocio")
 }
@@ -225,4 +226,19 @@ model Insumo {
 
   @@id([negocioId, id])
   @@map("insumo")
+}
+
+/// Gasto del asistente por negocio y mes (para el tope mensual). Sin contenido de las conversaciones.
+model AsistenteUso {
+  negocioId   String   @db.Uuid
+  /// Mes en formato AAAA-MM (hora de Colombia).
+  mes         String
+  /// Costo acumulado en millonésimas de dólar.
+  microUsd    BigInt   @default(0)
+  consultas   Int      @default(0)
+  actualizado DateTime @updatedAt
+  negocio     Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, mes])
+  @@map("asistente_uso")
 }

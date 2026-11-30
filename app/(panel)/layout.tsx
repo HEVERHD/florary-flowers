@@ -5,6 +5,7 @@ import { Login, SinAcceso, SinConfiguracion } from '@/components/panel/Acceso.ts
 import { Shell } from '@/components/panel/Shell.tsx';
 import { auth } from '@/lib/servidor/auth.ts';
 import { buscarMiembro } from '@/lib/servidor/db.ts';
+import { claveAsistente } from '@/lib/servidor/asistente/claude.ts';
 import { clasesFuentes } from '../fuentes.ts';
 import './panel.css';
 
@@ -28,7 +29,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
     const sesion = await auth().api.getSession({ headers: h }).catch(() => null);
     if (!sesion) contenido = <Suspense><Login /></Suspense>;
     else if (!(await buscarMiembro(sesion.user.email).catch(() => null))) contenido = <SinAcceso email={sesion.user.email} />;
-    else contenido = <Shell usuario={sesion.user.name || sesion.user.email} correo={sesion.user.email}>{children}</Shell>;
+    else contenido = <Shell usuario={sesion.user.name || sesion.user.email} correo={sesion.user.email} asistenteActivo={claveAsistente()}>{children}</Shell>;
   }
   return (
     <html lang="es" className={clasesFuentes}>

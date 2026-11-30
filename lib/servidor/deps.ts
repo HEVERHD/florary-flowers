@@ -11,6 +11,8 @@ import { conNegocio } from './db.ts';
 import type { Ajustes } from '../tipos.ts';
 import type { DepsSolicitudPublica, DepsSolicitudes } from './apiSolicitudes.ts';
 import { actualizarSolicitud, borrarSolicitud, guardarSolicitud, listarSolicitudes } from './solicitudesRepo.ts';
+import type { DepsAsistente } from './asistente/api.ts';
+import { claveAsistente, llamarClaude } from './asistente/claude.ts';
 
 const limite = crearLimitador(120, 60_000);
 
@@ -82,4 +84,35 @@ export const depsLugares: DepsLugares = {
   buscar: buscarLugares,
   origen: async (negocioId) => (await ajustesNegocio(negocioId))?.negocio?.direccionTaller ?? '',
   distancia: calcularDistancia,
+};
+
+/* ---------- Asistente (Flori) ---------- */
+const limiteAsistente = crearLimitador(15, 60_000); // por persona: 15 consultas por minuto
+
+/** Tope mensual en US$ (ASISTENTE_TOPE_USD). Demo: 5 por defecto. */
+const topeAsistente = () => {
+  const v = Number(process.env.ASISTENTE_TOPE_USD);
+  return Number.isFinite(v) && v > 0 ? v : 5;
+};
+
+export const depsAsistente: DepsAsistente = {
+  sesion: depsReales.sesion,
+  miembro: depsReales.miembro,
+  limite: limiteAsistente,
+  origenPublico: depsReales.origenPublico,
+  leer: leerNegocio,
+  disponible: claveAsistente,
+  llamar: llamarClaude,
+  topeUsd: topeAsistente,
+  gastoMes: async (negocioId, mes) => {
+    const u = await conNegocio(negocioId, (tx) => tx.asistenteUso.findUnique({ where: { negocioId_mes: { negocioId, mes } } }));
+    return Number(u?.microUsd ?? 0);
+  },
+  sumarGasto: async (negocioId, mes, microUsd) => {
+    await conNegocio(negocioId, (tx) => tx.asistenteUso.upsert({
+      where: { negocioId_mes: { negocioId, mes } },
+      create: { negocioId, mes, microUsd: BigInt(microUsd), consultas: 1 },
+      update: { microUsd: { increment: BigInt(microUsd) }, consultas: { increment: 1 } },
+    }));
+  },
 };

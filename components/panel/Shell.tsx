@@ -9,6 +9,7 @@ import { nombreArchivo } from '@/lib/negocio.ts';
 import { DocumentoA4 } from './DocumentoA4.tsx';
 import { Icono, Toast } from './ui.tsx';
 import { DialogoConfirmacion } from './Confirmar.tsx';
+import { Asistente } from './Asistente.tsx';
 
 /** Nombre de quien inició sesión (para el saludo del inicio). */
 const UsuarioContexto = createContext('');
@@ -63,7 +64,7 @@ function useSeccionActiva(ruta: string): string {
   return ENLACES.find((e) => e.href !== '/panel' && ruta.startsWith(e.href))?.clave ?? '';
 }
 
-export function Shell({ children, usuario, correo }: { children: ReactNode; usuario: string; correo: string }) {
+export function Shell({ children, usuario, correo, asistenteActivo }: { children: ReactNode; usuario: string; correo: string; asistenteActivo: boolean }) {
   const ruta = usePathname();
   const nuevas = useSolicitudesNuevas(ruta);
   const activa = useSeccionActiva(ruta);
@@ -120,6 +121,7 @@ export function Shell({ children, usuario, correo }: { children: ReactNode; usua
       <ZonaImpresion />
       <Toast />
       <DialogoConfirmacion />
+      <Asistente activo={asistenteActivo} />
     </>
   );
 }
