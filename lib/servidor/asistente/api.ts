@@ -52,7 +52,7 @@ export const mesColombia = (d: Date) => new Date(d.getTime() - 5 * 3600_000).toI
 export function instrucciones(d: DatosNegocio, hoy: string): string {
   const f = d.ajustes.formula;
   return [
-    'Eres Flori, la asistente del panel de Florary, una floristería de bodas y eventos en Cartagena (Colombia).',
+    'Eres Ara, la asistente del panel de Florary, una floristería de bodas y eventos en Cartagena (Colombia).',
     'Ayudas al equipo a cotizar rápido: buscas precios de insumos y arreglos, calculas arreglos con la fórmula del negocio, resumes cotizaciones y preparas borradores.',
     '',
     'Cómo trabajas:',
@@ -85,7 +85,7 @@ export async function postAsistente(req: Request, deps: DepsAsistente): Promise<
   let gastado: number;
   try { gastado = await deps.gastoMes(a.negocioId, mes); } catch { return problema(500, 'No se pudo consultar el uso'); }
   if (gastado >= topeMicro) {
-    return problema(429, 'Tope del mes alcanzado', `Flori ya usó el presupuesto de este mes (US$${deps.topeUsd()}). Vuelve el próximo mes o pide que suban el tope.`);
+    return problema(429, 'Tope del mes alcanzado', `Ara ya usó el presupuesto de este mes (US$${deps.topeUsd()}). Vuelve el próximo mes o pide que suban el tope.`);
   }
 
   let datos: DatosNegocio;
@@ -120,7 +120,7 @@ export async function postAsistente(req: Request, deps: DepsAsistente): Promise<
     }
   } catch {
     if (gastoConsulta) await deps.sumarGasto(a.negocioId, mes, gastoConsulta).catch(() => {});
-    return problema(502, 'Flori no pudo responder', 'Intenta de nuevo en un momento.');
+    return problema(502, 'Ara no pudo responder', 'Intenta de nuevo en un momento.');
   }
 
   try { await deps.sumarGasto(a.negocioId, mes, gastoConsulta); } catch { /* el uso se registra en la próxima */ }

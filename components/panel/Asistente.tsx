@@ -21,7 +21,7 @@ const SUGERENCIAS = [
 ];
 
 /** La mascota: un capullo de rosa con hojas (diseño propio de Florary). */
-export function MascotaFlori({ tamano = 40 }: { tamano?: number }) {
+export function MascotaAra({ tamano = 40 }: { tamano?: number }) {
   return (
     <svg viewBox="0 0 64 64" width={tamano} height={tamano} aria-hidden="true">
       <path d="M32 58c-1-8 0-14 0-20" stroke="#5B6B44" strokeWidth="3" strokeLinecap="round" fill="none" />
@@ -108,18 +108,18 @@ export function Asistente({ activo }: { activo: boolean }) {
   return (
     <>
       {!abierto && (
-        <button type="button" className="flori-boton" onClick={() => setAbierto(true)} aria-label="Abrir a Flori, tu asistente">
-          <MascotaFlori tamano={44} />
+        <button type="button" className="flori-boton" onClick={() => setAbierto(true)} aria-label="Abrir a Ara, tu asistente">
+          <MascotaAra tamano={44} />
           <span className="flori-boton-texto">{activo ? '¿Te ayudo?' : 'Muy pronto'}</span>
         </button>
       )}
 
       {abierto && (
-        <section className="flori" role="dialog" aria-modal="false" aria-label="Flori, tu asistente">
+        <section className="flori" role="dialog" aria-modal="false" aria-label="Ara, tu asistente">
           <header className="flori-cab">
-            <MascotaFlori tamano={38} />
+            <MascotaAra tamano={38} />
             <div>
-              <strong>Flori</strong>
+              <strong>Ara</strong>
               <small>{activo ? 'Tu asistente para cotizar rápido' : 'Muy pronto en tu panel'}</small>
             </div>
             <button type="button" className="btn icono flori-cerrar" aria-label="Cerrar asistente" onClick={() => setAbierto(false)}>×</button>
@@ -128,7 +128,7 @@ export function Asistente({ activo }: { activo: boolean }) {
           <div className="flori-mensajes" ref={lista} aria-live="polite">
             {!activo && (
               <div className="flori-pronto">
-                <div className="flori-pronto-mascota"><MascotaFlori tamano={96} /></div>
+                <div className="flori-pronto-mascota"><MascotaAra tamano={96} /></div>
                 <h3>¡Muy pronto estaré lista! 🌱</h3>
                 <p>Me estoy preparando para ayudarte a cotizar más rápido: buscar precios, calcular arreglos con tu fórmula y dejarte borradores listos.</p>
                 <p className="flori-pronto-sub">Mientras tanto, la calculadora y el catálogo te esperan.</p>
@@ -136,7 +136,7 @@ export function Asistente({ activo }: { activo: boolean }) {
             )}
             {activo && mensajes.length === 0 && (
               <div className="flori-bienvenida">
-                <p>¡Hola! Soy Flori 🌸 Busco precios, calculo arreglos con tu fórmula, reviso cotizaciones y te dejo borradores listos.</p>
+                <p>¡Hola! Soy Ara 🌸 Busco precios, calculo arreglos con tu fórmula, reviso cotizaciones y te dejo borradores listos.</p>
                 <div className="flori-sugerencias">
                   {SUGERENCIAS.map((s) => <button key={s} type="button" onClick={() => void enviar(s)}>{s}</button>)}
                 </div>
@@ -166,11 +166,11 @@ export function Asistente({ activo }: { activo: boolean }) {
                 )}
               </div>
             ))}
-            {pensando && <div className="flori-msg asistente pensando" aria-label="Flori está pensando"><span /><span /><span /></div>}
+            {pensando && <div className="flori-msg asistente pensando" aria-label="Ara está pensando"><span /><span /><span /></div>}
           </div>
 
           {activo && <form className="flori-form" onSubmit={enviarForm}>
-            <textarea ref={entrada} rows={1} maxLength={2000} placeholder="Pregúntale a Flori…" aria-label="Mensaje para Flori" value={texto}
+            <textarea ref={entrada} rows={1} maxLength={2000} placeholder="Pregúntale a Ara…" aria-label="Mensaje para Ara" value={texto}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void enviar(texto); } }} />
             <button type="submit" className="btn primario" disabled={pensando || !texto.trim()} aria-label="Enviar">➤</button>

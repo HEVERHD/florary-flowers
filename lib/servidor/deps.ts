@@ -86,7 +86,7 @@ export const depsLugares: DepsLugares = {
   distancia: calcularDistancia,
 };
 
-/* ---------- Asistente (Flori) ---------- */
+/* ---------- Asistente (Ara) ---------- */
 const limiteAsistente = crearLimitador(15, 60_000); // por persona: 15 consultas por minuto
 
 /** Tope mensual en US$ (ASISTENTE_TOPE_USD). Demo: 5 por defecto. */
