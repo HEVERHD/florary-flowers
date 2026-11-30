@@ -38,13 +38,13 @@ em { font-family: var(--cursiva); font-style: italic; font-weight: 600; letter-s
 .boton-linea { border-color: rgba(238,237,223,.55); color: var(--crema); }
 .boton-linea:hover { background: rgba(238,237,223,.1); border-color: var(--crema); }
 .boton-claro { background: var(--crema); color: var(--verde-800); padding: 10px 20px; font-size: 14px; }
-.boton-oscuro { background: var(--verde-800); color: var(--crema); }
-.boton-oscuro:hover { background: var(--verde-700); box-shadow: 0 10px 24px rgba(68,80,53,.3); }
+.boton-oscuro { background: var(--verde-700); color: var(--crema); }
+.boton-oscuro:hover { background: var(--verde-800); box-shadow: 0 10px 24px rgba(68,80,53,.3); }
 .boton-ancho { width: 100%; }
 
 /* ===== Barra ===== */
 .barra { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 24px; padding: 14px clamp(16px, 4vw, 48px); transition: background .3s, box-shadow .3s, padding .3s; }
-.barra.solida { background: rgba(68,80,53,.96); box-shadow: 0 6px 24px rgba(0,0,0,.12); padding-top: 8px; padding-bottom: 8px; backdrop-filter: blur(8px); }
+.barra.solida { background: rgba(91,107,68,.97); box-shadow: 0 6px 24px rgba(0,0,0,.12); padding-top: 8px; padding-bottom: 8px; backdrop-filter: blur(8px); }
 .barra-logo img { height: 46px; width: auto; transition: height .3s; }
 .barra.solida .barra-logo img { height: 38px; }
 .barra-nav { display: flex; gap: 28px; margin-left: auto; }
@@ -132,12 +132,12 @@ em { font-family: var(--cursiva); font-style: italic; font-weight: 600; letter-s
 .paso { padding: 0 28px 0 0; position: relative; }
 .paso::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 1px; background: var(--verde-400); z-index: -1; }
 .paso:last-child::before { right: 50%; }
-.paso-num { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--verde-800); color: var(--crema); font-family: var(--serif); font-size: 20px; margin-bottom: 24px; box-shadow: 0 0 0 8px var(--crema); }
+.paso-num { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--verde-700); color: var(--crema); font-family: var(--serif); font-size: 20px; margin-bottom: 24px; box-shadow: 0 0 0 8px var(--crema); }
 .paso h3 { font-size: 24px; }
 .paso p { margin: 10px 0 0; font-size: 15px; }
 
 /* ===== Eventos ===== */
-.eventos { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; padding: clamp(72px, 10vw, 120px) clamp(16px, 6vw, 96px); background: var(--verde-800); color: var(--crema); }
+.eventos { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; padding: clamp(72px, 10vw, 120px) clamp(16px, 6vw, 96px); background: var(--verde-700); color: var(--crema); }
 .eventos h2 { color: var(--crema); }
 .eventos h2 em { color: var(--rubor); }
 .eventos p { color: rgba(238,237,223,.8); font-size: 17px; margin: 18px 0 30px; max-width: 42ch; }
@@ -174,7 +174,7 @@ em { font-family: var(--cursiva); font-style: italic; font-weight: 600; letter-s
 .pie-legal { font-size: 12px !important; opacity: .7; }
 
 /* ===== Botón flotante ===== */
-.flotante { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; background: var(--verde-800); color: var(--crema); display: grid; place-items: center; box-shadow: 0 12px 30px rgba(0,0,0,.28); transition: transform .2s; }
+.flotante { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; background: var(--verde-700); color: var(--crema); display: grid; place-items: center; box-shadow: 0 12px 30px rgba(0,0,0,.28); transition: transform .2s; }
 .flotante::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--verde-600); animation: onda 2.4s ease-out infinite; }
 .flotante:hover { transform: scale(1.08); }
 .flotante svg { width: 28px; height: 28px; }
@@ -365,7 +365,7 @@ em { font-family: var(--cursiva); font-style: italic; font-weight: 600; letter-s
 .boton-video { display: inline-flex; align-items: center; gap: 14px; margin-top: 22px; padding: 8px 20px 8px 8px; border: 1px solid rgba(68,80,53,.25); border-radius: 999px; background: #fff; color: var(--verde-800); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; box-shadow: 0 10px 26px rgba(68,80,53,.12); transition: transform .2s, box-shadow .2s; }
 .boton-video:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(68,80,53,.18); }
 .boton-video small { font-weight: 500; color: var(--verde-600); }
-.boton-video-play { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--verde-800); color: var(--crema); position: relative; }
+.boton-video-play { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--verde-700); color: var(--crema); position: relative; }
 .boton-video-play::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--verde-400); animation: onda 2.4s ease-out infinite; }
 .boton-video-play svg { width: 18px; height: 18px; margin-left: 3px; }
 .video-modal { padding: 0; border: none; background: transparent; width: min(1100px, 94vw); max-width: none; max-height: 92vh; overflow: visible; }
@@ -393,7 +393,7 @@ em { font-family: var(--cursiva); font-style: italic; font-weight: 600; letter-s
 .autorizacion a { color: var(--verde-700); font-weight: 600; }
 .autorizacion.con-error span { color: #A5442F; }
 .formulario-listo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 8px; }
-.formulario-listo-icono { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--verde-800); color: var(--rubor); font-size: 28px; }
+.formulario-listo-icono { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--verde-700); color: var(--rubor); font-size: 28px; }
 .formulario-listo h3 { font-size: 24px; }
 .formulario-listo h3 em { color: var(--verde-600); display: block; }
 .formulario-listo p { margin: 0; max-width: 42ch; }
