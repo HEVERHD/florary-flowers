@@ -65,7 +65,6 @@ function useSeccionActiva(ruta: string): string {
 
 export function Shell({ children, usuario, correo }: { children: ReactNode; usuario: string; correo: string }) {
   const ruta = usePathname();
-  const datos = useDatos();
   const nuevas = useSolicitudesNuevas(ruta);
   const activa = useSeccionActiva(ruta);
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -77,7 +76,6 @@ export function Shell({ children, usuario, correo }: { children: ReactNode; usua
     return () => window.removeEventListener('keydown', esc);
   }, [menuAbierto]);
 
-  const negocio = datos?.ajustes.negocio.nombre || 'Florary';
   const salir = async () => { await authCliente.signOut(); window.location.href = '/panel'; };
   const insignia = (clave: string) => clave === 'clientes' && nuevas > 0
     ? <span className="insignia" aria-label={`${nuevas} solicitudes nuevas`}>{nuevas}</span> : null;
@@ -88,7 +86,7 @@ export function Shell({ children, usuario, correo }: { children: ReactNode; usua
         <aside className={'lateral' + (menuAbierto ? ' abierto' : '')} id="menu-panel" aria-label="Menú del panel">
           <Link href="/panel" className="perfil" aria-label="Ir al inicio del panel">
             <span className="perfil-logo"><img src="/assets/logo-crema.png" alt="" /></span>
-            <span className="perfil-nombre">{negocio}<small>{usuario}</small></span>
+            <span className="perfil-nombre">{usuario}<small>Florary · Panel</small></span>
           </Link>
           <nav className="menu">
             {ENLACES.map(({ href, clave, texto, icono: I }) => (

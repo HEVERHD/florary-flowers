@@ -116,6 +116,11 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
           {p.llave && <div>Llave Bre-B: <b>{p.llave}</b></div>}
           <div>{p.titular}</div>
           <div>{p.documento}</div>
+          {(p.otras ?? []).filter((o) => o.numero.trim()).map((o) => (
+            <div key={o.id} className="doc-pago-otra">
+              {[o.entidad, o.tipo && !/billetera/i.test(o.tipo) ? o.tipo.toLowerCase() : ''].filter(Boolean).join(' ') || 'Otra cuenta'}: <b>{o.numero}</b>{o.titular ? ` · ${o.titular}` : ''}
+            </div>
+          ))}
         </div>
         <div className="doc-firma">
           <div className="cordial">Cordialmente:</div>

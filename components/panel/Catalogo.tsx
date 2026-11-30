@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { mutar, useDatos } from '@/lib/almacen.ts';
-import { num, sinTildes, uid } from '@/lib/formato.ts';
+import { num, pesos, sinTildes, uid } from '@/lib/formato.ts';
 import { CATEGORIAS } from '@/lib/formula.ts';
-import type { CategoriaInsumo } from '@/lib/tipos.ts';
+import type { CategoriaInsumo, Insumo } from '@/lib/tipos.ts';
 import { Cargando, Icono, InputDinero } from './ui.tsx';
 import { confirmar } from './Confirmar.tsx';
+import { BuscadorLista, coincide } from './BuscadorLista.tsx';
 
 const UNIDADES = ['PQ', 'DOC', 'UND', 'TALLO', 'ROLLO', 'COPA'];
 
@@ -20,7 +21,8 @@ const GRUPOS: { clave: Grupo; texto: string; incluye: (c: CategoriaInsumo) => bo
   { clave: 'mano', texto: 'Mano de obra', incluye: (c) => c === 'mano' },
   { clave: 'logistica', texto: 'Transporte y personal', incluye: (c) => c === 'logistica' },
 ];
-const LETRAS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+type Orden = 'az' | 'za' | 'precio-menor' | 'precio-mayor';
+const ORDENES: [Orden, string][] = [['az', 'A–Z'], ['za', 'Z–A'], ['precio-menor', 'Precio: menor a mayor'], ['precio-mayor', 'Precio: mayor a menor']];
 
 export function Catalogo() {
   const datos = useDatos();
@@ -28,7 +30,8 @@ export function Catalogo() {
   const [filtro, setFiltro] = useState('');
   const [filtroIns, setFiltroIns] = useState('');
   const [grupo, setGrupo] = useState<Grupo>('todos');
-  const [letra, setLetra] = useState<string | null>(null);
+  const [orden, setOrden] = useState<Orden>('az');
+  const [recienCreado, setRecienCreado] = useState<string | null>(null);
   if (!datos) return <Cargando />;
 
   const pestanas = (
@@ -42,10 +45,14 @@ export function Catalogo() {
   if (pestana === 'insumos') {
     const q = sinTildes(filtroIns).trim();
     const enGrupo = datos.insumos.filter((i) => GRUPOS.find((g) => g.clave === grupo)!.incluye(i.categoria));
-    const inicial = (s: string) => sinTildes(s.trim()).charAt(0).toUpperCase();
-    const conLetra = new Set(enGrupo.map((i) => inicial(i.nombre)));
-    let vis = enGrupo.filter((i) => (!letra || inicial(i.nombre) === letra) && (!q || sinTildes(i.nombre).includes(q)));
-    if (letra || q) vis = [...vis].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    const comparar = (a: Insumo, b: Insumo) =>
+      orden === 'za' ? b.nombre.localeCompare(a.nombre, 'es')
+        : orden === 'precio-menor' ? a.precio - b.precio || a.nombre.localeCompare(b.nombre, 'es')
+          : orden === 'precio-mayor' ? b.precio - a.precio || a.nombre.localeCompare(b.nombre, 'es')
+            : a.nombre.localeCompare(b.nombre, 'es');
+    // El insumo recién creado queda arriba para poder completarlo; los demás, en el orden elegido.
+    const vis = enGrupo.filter((i) => !q || coincide(i.nombre, filtroIns))
+      .sort((a, b) => Number(b.id === recienCreado) - Number(a.id === recienCreado) || comparar(a, b));
     const porRevisar = datos.insumos.filter((i) => i.revisar).length;
     const catNueva: CategoriaInsumo = grupo === 'material' ? 'implementos' : grupo === 'todos' ? 'flores' : grupo;
     return (
@@ -63,35 +70,28 @@ export function Catalogo() {
               const n = datos.insumos.filter((i) => g.incluye(i.categoria)).length;
               return (
                 <button key={g.clave} type="button" className={'chip' + (grupo === g.clave ? ' activo' : '')} aria-pressed={grupo === g.clave}
-                  onClick={() => { setGrupo(g.clave); setLetra(null); }}>
+                  onClick={() => setGrupo(g.clave)}>
                   {g.texto} <span>{n}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Filtro por letra */}
-          <div className="abecedario" role="group" aria-label="Filtrar por letra">
-            <button type="button" className={'letra' + (!letra ? ' activa' : '')} aria-pressed={!letra} onClick={() => setLetra(null)}>Todas</button>
-            {LETRAS.map((l) => (
-              <button key={l} type="button" className={'letra' + (letra === l ? ' activa' : '')} aria-pressed={letra === l}
-                disabled={!conLetra.has(l)} onClick={() => setLetra(letra === l ? null : l)}>{l}</button>
-            ))}
-          </div>
-
           {/* Buscador con lista desplegable */}
           <div className="filtros">
-            <input type="search" list="lista-nombres-insumos" placeholder="Buscar insumo (escribe y elige de la lista)…" aria-label="Buscar insumo"
-              value={filtroIns} onChange={(e) => setFiltroIns(e.target.value)} />
-            <datalist id="lista-nombres-insumos">
-              {[...enGrupo].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((i) => <option key={i.id} value={i.nombre} />)}
-            </datalist>
+            <BuscadorLista etiqueta="Buscar insumo" placeholder="Buscar insumo: escribe o elige de la lista…" valor={filtroIns} onCambio={setFiltroIns}
+              opciones={[...enGrupo].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+                .map((i) => ({ id: i.id, texto: i.nombre, detalle: `${CATEGORIAS.find(([k]) => k === i.categoria)?.[1] ?? i.categoria} · ${pesos(i.precio)}` }))} />
+            <select className="orden" aria-label="Ordenar insumos" value={orden} onChange={(e) => setOrden(e.target.value as Orden)}>
+              {ORDENES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+            </select>
             <button className="btn primario chico" type="button" onClick={() => {
-              mutar((dt) => { dt.insumos.unshift({ id: uid(), categoria: catNueva, nombre: 'Nuevo insumo', precio: 0, unidad: catNueva === 'flores' ? 'PQ' : 'UND', porPaquete: 1, revisar: false }); });
-              setFiltroIns(''); setLetra(null);
+              const nuevoId = uid();
+              mutar((dt) => { dt.insumos.unshift({ id: nuevoId, categoria: catNueva, nombre: 'Nuevo insumo', precio: 0, unidad: catNueva === 'flores' ? 'PQ' : 'UND', porPaquete: 1, revisar: false }); });
+              setRecienCreado(nuevoId); setFiltroIns('');
             }}>+ Insumo</button>
           </div>
-          <p className="ayuda m-0-10">{vis.length} {vis.length === 1 ? 'insumo' : 'insumos'}{letra ? ` con la letra ${letra}` : ''}{q ? ` que coinciden con “${filtroIns.trim()}”` : ''}.</p>
+          <p className="ayuda m-0-10">{vis.length} {vis.length === 1 ? 'insumo' : 'insumos'}{q ? ` que coinciden con “${filtroIns.trim()}”` : ''}.</p>
           <p className="ayuda m-0-10">Flores: el precio es por paquete (o docena) y la calculadora lo divide entre los tallos. Cambiar un precio aquí afecta los cálculos nuevos.</p>
           <div className="ins-lista">
             {porRevisar > 0 && <p className="aviso mb-12">{porRevisar} insumos tienen datos incompletos en el Excel (⚠). Completa el precio o los tallos por paquete.</p>}
@@ -127,8 +127,7 @@ export function Catalogo() {
     );
   }
 
-  const q = sinTildes(filtro);
-  const vis = datos.catalogo.filter((c) => !q || sinTildes(c.descripcion + ' ' + c.categoria).includes(q));
+  const vis = datos.catalogo.filter((c) => coincide(c.descripcion + ' ' + c.categoria, filtro));
   const categorias = [...new Set(datos.catalogo.map((c) => c.categoria).filter(Boolean))];
   return (
     <div>
@@ -142,7 +141,11 @@ export function Catalogo() {
       </div>
       {pestanas}
       <section className="card">
-        <div className="filtros"><input type="search" placeholder="Buscar ítem…" aria-label="Buscar ítem" value={filtro} onChange={(e) => setFiltro(e.target.value)} /></div>
+        <div className="filtros">
+          <BuscadorLista etiqueta="Buscar ítem" placeholder="Buscar arreglo o ítem: escribe o elige de la lista…" valor={filtro} onCambio={setFiltro}
+            opciones={[...datos.catalogo].filter((c) => c.descripcion.trim()).sort((a, b) => a.descripcion.localeCompare(b.descripcion, 'es'))
+              .map((c) => ({ id: c.id, texto: c.descripcion.split(/\r?\n/)[0].slice(0, 140), detalle: [c.categoria, pesos(c.precio)].filter(Boolean).join(' · ') }))} />
+        </div>
         <div className="cat-cab"><span>Descripción (así sale en el PDF)</span><span>Categoría</span><span className="precio">Precio</span><span /></div>
         {vis.map((c) => (
           <div className="cat-item" key={c.id}>

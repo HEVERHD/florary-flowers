@@ -27,7 +27,7 @@ export const catalogoInicial = (): ItemCatalogo[] =>
 // Datos de pago y firmante: de ejemplo. El negocio los reemplaza en Ajustes.
 export const AJUSTES_INICIALES: Ajustes = {
   negocio: { nombre: 'Florary Flowers & Events', nit: '000.000.000-0', ciudad: 'Cartagena de Indias', correo: 'inflorary@gmail.com', telefono: '+57 310 510 0928', direccionTaller: '', mostrarTallerEnMapa: false },
-  pago: { banco: 'Bancolombia', tipoCuenta: 'cuenta de ahorros', numero: '000-000000-00', llave: '', titular: 'Nombre del titular', documento: 'C.C 0.000.000.000' },
+  pago: { banco: 'Bancolombia', tipoCuenta: 'cuenta de ahorros', numero: '000-000000-00', llave: '', titular: 'Nombre del titular', documento: 'C.C 0.000.000.000', otras: [] },
   firmante: { nombre: 'Nombre de quien firma', cel: '300 000 0000', cc: '00.000.000' },
   firma: '',
   politicas: [
@@ -58,7 +58,7 @@ export function normalizar(entrada: unknown): Datos | null {
     ...base,
     ...aj,
     negocio: { ...base.negocio, ...aj.negocio },
-    pago: { ...base.pago, ...aj.pago },
+    pago: { ...base.pago, ...aj.pago, otras: Array.isArray(aj.pago?.otras) ? aj.pago.otras.slice(0, 3) : [] },
     firmante: { ...base.firmante, ...aj.firmante },
     formula: { ...base.formula, ...aj.formula },
   };

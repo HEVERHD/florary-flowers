@@ -128,7 +128,8 @@ export interface Ajustes {
   /** direccionTaller: origen para calcular distancias (no sale en el PDF). */
   negocio: { nombre: string; nit: string; ciudad: string; correo: string; telefono: string; direccionTaller: string; mostrarTallerEnMapa: boolean };
   /** llave: Llave Bre-B (pagos inmediatos), opcional. */
-  pago: { banco: string; tipoCuenta: string; numero: string; llave: string; titular: string; documento: string };
+  /** otras: cuentas adicionales opcionales (Nequi, Daviplata u otro banco), máximo 3. */
+  pago: { banco: string; tipoCuenta: string; numero: string; llave: string; titular: string; documento: string; otras: CuentaExtra[] };
   firmante: { nombre: string; cel: string; cc: string };
   firma: string;
   politicas: string;
@@ -161,3 +162,6 @@ export interface Datos {
   clientes: Cliente[];
   calc: Calculo;
 }
+
+/** Cuenta de pago adicional (opcional) que se muestra en el PDF debajo de la principal. */
+export interface CuentaExtra { id: string; entidad: string; tipo: string; numero: string; titular: string }
