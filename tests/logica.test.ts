@@ -54,3 +54,27 @@ test('anticipo y saldo', () => {
   assert.equal(montos({ ...d, cobro: 'saldo' }, 50).aPagar, 3185000);
   assert.equal(montos({ ...d, tipo: 'cotizacion' }, 50).aPagar, 6370000);
 });
+
+test('consecutivo FFE/FFC con prefijos editables', async () => {
+  const { codigoDoc, codigoOrigen } = await import('../lib/negocio.ts');
+  assert.equal(codigoDoc({ tipo: 'cotizacion', numero: 12, fechaDoc: '2026-11-30' }), 'FFE-2026-0012');
+  assert.equal(codigoDoc({ tipo: 'cobro', numero: 1, fechaDoc: '2027-01-05' }), 'FFC-2027-0001');
+  assert.equal(codigoDoc({ tipo: 'cotizacion', numero: 7, fechaDoc: '2026-02-01' }, { prefijoCotizacion: 'flo', prefijoCobro: 'CC' }), 'FLO-2026-0007');
+  const cobro = { tipo: 'cobro', numero: 3, fechaDoc: '2026-12-01', origenNumero: 12, creado: 0 } as unknown as Documento;
+  assert.equal(codigoOrigen(cobro), 'FFE-2026-0012');
+});
+
+test('el consecutivo nunca repite un número existente aunque el contador quede atrás', async () => {
+  const { nuevoDocumento, crearCobro } = await import('../lib/negocio.ts');
+  const { AJUSTES_INICIALES } = await import('../lib/datosIniciales.ts');
+  const datos = { ajustes: structuredClone(AJUSTES_INICIALES), catalogo: [], insumos: [], documentos: [] as Documento[], calc: {} } as unknown as import('../lib/tipos.ts').Datos;
+  datos.ajustes.siguienteNumero = 12;
+  const a = nuevoDocumento(datos); // 12
+  datos.ajustes.siguienteNumero = 12; // contador pisado por una pestaña vieja
+  const b = nuevoDocumento(datos);
+  assert.deepEqual([a.numero, b.numero], [12, 13]);
+  const c1 = crearCobro(datos, b);
+  datos.ajustes.siguienteCobro = 1;
+  const c2 = crearCobro(datos, b);
+  assert.deepEqual([c1.numero, c2.numero], [1, 2]);
+});

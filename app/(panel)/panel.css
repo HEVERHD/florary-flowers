@@ -450,3 +450,27 @@ h2.seccion { font-weight: 600; font-size: 18px; letter-spacing: -.01em; }
 .lugar-lista .google:hover { background: none; }
 .distancia { font-size: 12px; color: var(--verde-700); font-weight: 600; margin-top: 4px; display: flex; gap: 6px; align-items: center; }
 .distancia.suave { color: var(--texto-suave); font-weight: 500; }
+
+/* ===== Bloque 1: consecutivo, saludo, filtros de insumos, guardar arreglos ===== */
+.titulo-suave { font-weight: 400; color: var(--verde-700); }
+h1.titulo .codigo { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: .62em; font-weight: 600; letter-spacing: .02em; color: var(--verde-700); background: var(--verde-200); padding: 4px 10px; border-radius: 8px; vertical-align: middle; }
+.doc-num { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--verde-700); min-width: 130px; }
+.cabecera .acciones .btn.primario svg { width: 18px; height: 18px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { border: 1px solid var(--borde); background: #fff; color: var(--verde-800); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+.chip span { font-weight: 500; color: var(--texto-suave); margin-left: 4px; }
+.chip:hover { border-color: var(--verde-500); }
+.chip.activo { background: var(--verde-800); border-color: var(--verde-800); color: var(--crema); }
+.chip.activo span { color: var(--verde-400); }
+
+.abecedario { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.letra { min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: var(--crema-claro); color: var(--verde-800); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.letra:hover:not(:disabled) { border-color: var(--verde-500); background: #fff; }
+.letra.activa { background: var(--verde-700); color: #fff; }
+.letra:disabled { opacity: .3; cursor: default; }
+
+.btn.icono.guardar-item.guardado { color: var(--verde-700); }
+.btn.icono.guardar-item.guardado svg { fill: currentColor; }
+@media (max-width: 720px) { .doc-num { min-width: 0; font-size: 12px; grid-row: auto; } }
+a.btn, a.btn:hover { text-decoration: none; }

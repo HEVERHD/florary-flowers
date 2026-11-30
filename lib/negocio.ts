@@ -45,41 +45,49 @@ export const codigoOrigen = (d: Documento, a?: Prefijos): string | null =>
 export const nombreArchivo = (d: Documento, a?: Prefijos): string =>
   `${codigoDoc(d, a)} ${nombreTipo(d)} ${d.cliente || ''} - Florary`.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
 
-export function nuevoDocumento(datos: Datos): Documento {
+/**
+ * Toma el siguiente consecutivo de un tipo. Nunca repite uno existente: usa el mayor entre el
+ * contador de Ajustes y (último número usado + 1), por si el contador quedó atrás.
+ */
+export function tomarConsecutivo(datos: Datos, tipo: Documento['tipo']): number {
   const a = datos.ajustes;
+  const maximo = datos.documentos.filter((x) => x.tipo === tipo).reduce((m, x) => Math.max(m, num(x.numero)), 0);
+  const contador = num(tipo === 'cobro' ? a.siguienteCobro : a.siguienteNumero) || 1;
+  const n = Math.max(contador, maximo + 1);
+  if (tipo === 'cobro') a.siguienteCobro = n + 1;
+  else a.siguienteNumero = n + 1;
+  return n;
+}
+
+export function nuevoDocumento(datos: Datos): Documento {
   const d: Documento = {
-    id: uid(), tipo: 'cotizacion', numero: a.siguienteNumero, estado: 'borrador',
+    id: uid(), tipo: 'cotizacion', numero: tomarConsecutivo(datos, 'cotizacion'), estado: 'borrador',
     fechaDoc: hoyISO(), cliente: '', fechaSolicitud: hoyISO(), evento: '', fechaEvento: '', lugar: '',
     cobro: 'total', origenNumero: null, items: [], creado: Date.now(), actualizado: Date.now(),
   };
-  a.siguienteNumero = num(a.siguienteNumero) + 1;
   datos.documentos.unshift(d);
   return d;
 }
 
 export function duplicar(datos: Datos, d: Documento): Documento {
-  const a = datos.ajustes;
   const copia: Documento = structuredClone(d);
   copia.id = uid();
   copia.estado = 'borrador';
   copia.fechaDoc = hoyISO();
   copia.creado = copia.actualizado = Date.now();
   copia.items.forEach((it) => { it.id = uid(); });
-  if (copia.tipo === 'cobro') { copia.numero = a.siguienteCobro; a.siguienteCobro = num(a.siguienteCobro) + 1; }
-  else { copia.numero = a.siguienteNumero; a.siguienteNumero = num(a.siguienteNumero) + 1; }
+  copia.numero = tomarConsecutivo(datos, copia.tipo);
   datos.documentos.unshift(copia);
   return copia;
 }
 
 export function crearCobro(datos: Datos, d: Documento): Documento {
-  const a = datos.ajustes;
   const c: Documento = {
     ...structuredClone(d),
-    id: uid(), tipo: 'cobro', numero: a.siguienteCobro, estado: 'borrador', fechaDoc: hoyISO(),
+    id: uid(), tipo: 'cobro', numero: tomarConsecutivo(datos, 'cobro'), estado: 'borrador', fechaDoc: hoyISO(),
     cobro: 'anticipo', origenNumero: d.numero, creado: Date.now(), actualizado: Date.now(),
   };
   c.items.forEach((it) => { it.id = uid(); });
-  a.siguienteCobro = num(a.siguienteCobro) + 1;
   datos.documentos.unshift(c);
   return c;
 }
