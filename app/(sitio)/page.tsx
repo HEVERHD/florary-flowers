@@ -2,6 +2,12 @@ import { NEGOCIO, enlaceWhatsApp } from '@/lib/config.ts';
 import { FormularioCotizacion } from './FormularioCotizacion.tsx';
 import { IconoWhatsApp, Ilus, SpriteBotanico, type NombreIlustracion } from './Ilustraciones.tsx';
 import { Interacciones } from './Interacciones.tsx';
+import { Carrusel } from './Carrusel.tsx';
+import { BotonVideo, VideoFondo } from './Video.tsx';
+import { videoInicio } from '@/lib/servidor/cloudinary.ts';
+import { fotosPublicas } from '@/lib/servidor/fotosRepo.ts';
+import { claveMaps } from '@/lib/servidor/mapas.ts';
+import { ajustesNegocio } from '@/lib/servidor/deps.ts';
 
 const SALUDO = enlaceWhatsApp('Hola Florary 🌿, quiero cotizar un evento.');
 const INSTAGRAM = `https://www.instagram.com/${NEGOCIO.instagram.toLowerCase()}/`;
@@ -22,7 +28,23 @@ const PASOS = [
 ];
 const TIPOS = ['Bodas', 'Eventos', 'Corporativos', 'Bodas', 'Eventos', 'Corporativos'];
 
-export default function Inicio() {
+/** Mapa de la página: el taller (si el negocio lo permite en Ajustes) o Cartagena en general. */
+async function datosMapa() {
+  if (!claveMaps()) return null;
+  const negocioId = (process.env.FLORARY_NEGOCIO_ID ?? '').replace(/^"|"$/g, '').trim();
+  const n = negocioId && process.env.DATABASE_URL ? (await ajustesNegocio(negocioId).catch(() => null))?.negocio : null;
+  const taller = n?.mostrarTallerEnMapa && n.direccionTaller?.trim() ? n.direccionTaller.trim() : '';
+  const consulta = taller || 'Cartagena de Indias, Bolívar, Colombia';
+  return {
+    enlace: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`,
+    alt: taller ? `Mapa con la ubicación del taller de Florary: ${taller}` : 'Mapa de Cartagena de Indias, donde trabajamos',
+    leyenda: taller ? `Nuestro taller: ${taller}` : 'Llevamos tus flores a cualquier lugar de Cartagena y alrededores.',
+  };
+}
+
+export default async function Inicio() {
+  const [fotos, mapa] = await Promise.all([fotosPublicas(), datosMapa()]);
+  const video = videoInicio();
   return (
     <>
       <SpriteBotanico />
@@ -40,7 +62,8 @@ export default function Inicio() {
       </header>
 
       <main id="contenido">
-        <section className="hero" id="inicio">
+        <section className={'hero' + (video ? ' con-video' : '')} id="inicio">
+          {video && <VideoFondo bucle={video.bucle} bucleMovil={video.bucleMovil} portada={video.portada} />}
           <div className="hero-fondo" aria-hidden="true">
             <Ilus nombre="rama" className="hero-rama r1" />
             <Ilus nombre="eucalipto" className="hero-rama r2" />
@@ -51,8 +74,9 @@ export default function Inicio() {
             <h1>Diseños y experiencias florales para momentos <em>inolvidables</em></h1>
             <p className="hero-sub">Bodas · Eventos · Corporativos. Diseñamos, montamos y desmontamos: tú solo disfrutas.</p>
             <div className="hero-acciones">
-              <a className="boton boton-crema" href="#cotizar">Cotizar mi evento</a>
-              <a className="boton boton-linea" href="#servicios">Ver servicios</a>
+              {/* Un solo llamado principal: baja a Contacto, donde están todas las opciones. */}
+              <a className="boton boton-crema cta-evento" href="#cotizar">Cotizar mi evento</a>
+              <a className="boton boton-linea solo-escritorio" href="#servicios">Ver servicios</a>
             </div>
             <ul className="hero-datos">
               <li><strong>A tu medida</strong><span>Cada propuesta se diseña desde cero</span></li>
@@ -60,7 +84,7 @@ export default function Inicio() {
               <li><strong>Cotización clara</strong><span>Detallada ítem por ítem, en PDF</span></li>
             </ul>
           </div>
-          <div className="hero-arco revelar" aria-hidden="true">
+          {!video && <div className="hero-arco revelar" aria-hidden="true">
             <div className="arco">
               <div className="arco-mancha m1" />
               <div className="arco-mancha m2" />
@@ -71,7 +95,7 @@ export default function Inicio() {
               <img className="arco-logo" src="/assets/logo-crema.png" alt="" />
             </div>
             <div className="sello"><span>Flowers</span><span>&amp;</span><span>Events</span></div>
-          </div>
+          </div>}
         </section>
 
         <div className="cinta" aria-hidden="true">
@@ -107,6 +131,7 @@ export default function Inicio() {
           <div className="seccion-cab revelar">
             <p className="sobretitulo oscuro">Cómo trabajamos</p>
             <h2>De la idea al <em>montaje</em>, en cuatro pasos</h2>
+            {video && <BotonVideo completo={video.completo} portada={video.portada} />}
           </div>
           <ol className="pasos">
             {PASOS.map(([t, p], i) => (
@@ -122,11 +147,15 @@ export default function Inicio() {
             <p>Publicamos cada evento en Instagram: arcos, centros de mesa, balcones y escaleras floridas en Cartagena.</p>
             <a className="boton boton-crema" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Ver @{NEGOCIO.instagram}</a>
           </div>
-          <div className="mosaico revelar" aria-hidden="true">
-            <div className="tesela t1"><Ilus nombre="rosa" /><span>Bodas</span></div>
-            <div className="tesela t2"><Ilus nombre="hortensia" /><span>Centros de mesa</span></div>
-            <div className="tesela t3"><Ilus nombre="rama" /><span>Espacios</span></div>
-          </div>
+          {fotos.length > 0 ? (
+            <div className="revelar"><Carrusel fotos={fotos} /></div>
+          ) : (
+            <div className="mosaico revelar" aria-hidden="true">
+              <div className="tesela t1"><Ilus nombre="rosa" /><span>Bodas</span></div>
+              <div className="tesela t2"><Ilus nombre="hortensia" /><span>Centros de mesa</span></div>
+              <div className="tesela t3"><Ilus nombre="rama" /><span>Espacios</span></div>
+            </div>
+          )}
         </section>
 
         <section className="seccion cotizar" id="cotizar">
@@ -134,7 +163,14 @@ export default function Inicio() {
             <div className="cotizar-info">
               <p className="sobretitulo oscuro">Cotiza sin compromiso</p>
               <h2>Hablemos de tu <em>evento</em></h2>
-              <p>Completa los datos y te abrimos WhatsApp con el mensaje listo. No guardamos tu información en esta página.</p>
+              <p>Escríbenos directo o completa el formulario y te abrimos WhatsApp con el mensaje listo. No guardamos tu información en esta página.</p>
+              <div className="contacto-acciones">
+                <a className="boton boton-whatsapp" href={SALUDO} target="_blank" rel="noopener noreferrer"><IconoWhatsApp />Escríbenos por WhatsApp</a>
+                <a className="boton boton-borde" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
+                  Ver Instagram
+                </a>
+              </div>
               <ul className="contacto">
                 <li>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
@@ -153,6 +189,19 @@ export default function Inicio() {
                   {NEGOCIO.correo}
                 </li>
               </ul>
+              {mapa && (
+                <figure className="mapa">
+                  <a className="mapa-marco" href={mapa.enlace} target="_blank" rel="noopener noreferrer" aria-label="Abrir la ubicación en Google Maps">
+                    <img src="/api/mapa" alt={mapa.alt} loading="lazy" width={640} height={380} />
+                    <span className="mapa-boton">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+                      Abrir en Google Maps
+                    </span>
+                  </a>
+                  <figcaption>{mapa.leyenda}</figcaption>
+                </figure>
+              )}
+              <p className="contacto-o"><span>o déjanos los datos de tu evento</span></p>
             </div>
             <FormularioCotizacion />
           </div>
@@ -170,7 +219,23 @@ export default function Inicio() {
         </a>
       </footer>
 
-      <a className="flotante" href={SALUDO} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"><IconoWhatsApp /></a>
+      <a className="flotante solo-escritorio" href={SALUDO} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"><IconoWhatsApp /></a>
+
+      {/* Barra inferior solo en celular: lo más relevante a un toque. */}
+      <nav className="barra-movil solo-movil" aria-label="Accesos rápidos">
+        <a href="#servicios">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 14 0c0 4-3 7-7 10z" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M12 7v8M9 11h6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+          Servicios
+        </a>
+        <a href="#cotizar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
+          Contacto
+        </a>
+        <a className="barra-movil-wa" href={SALUDO} target="_blank" rel="noopener noreferrer">
+          <IconoWhatsApp />
+          WhatsApp
+        </a>
+      </nav>
       <Interacciones />
     </>
   );

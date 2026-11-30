@@ -6,9 +6,10 @@ import { useRef, useState } from 'react';
 import { avisar, imprimir, mutar, useDatos } from '@/lib/almacen.ts';
 import { fechaDiaMes, num, pesos, uid } from '@/lib/formato.ts';
 import { buscarEnCatalogo, interpretarLista } from '@/lib/lista.ts';
-import { crearCobro, duplicar, montos, nombreTipo, subtotalItem } from '@/lib/negocio.ts';
+import { codigoDoc, crearCobro, duplicar, montos, nombreTipo, subtotalItem } from '@/lib/negocio.ts';
 import { numeroALetras } from '@/lib/numeroALetras.ts';
 import type { ConceptoCobro, Documento, Item } from '@/lib/tipos.ts';
+import { CampoLugar } from './CampoLugar.tsx';
 import { Campo, Cargando, Icono, InputDinero, SelectorEstado } from './ui.tsx';
 import { VistaPrevia } from './VistaPrevia.tsx';
 
@@ -70,9 +71,25 @@ export function Editor() {
   });
 
   const m = montos(d, datos.ajustes.anticipoPct);
+  const codigo = codigoDoc(d, datos.ajustes);
+
+  // Guardar un arreglo cotizado en el catálogo para reutilizarlo (mismo texto = mismo ítem).
+  const clave = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+  const enCatalogo = (it: Item) => datos.catalogo.find((c) => clave(c.descripcion) === clave(it.descripcion));
+  const guardarEnCatalogo = (it: Item) => {
+    const existente = enCatalogo(it);
+    if (existente && existente.precio === it.unitario) { avisar('Ese arreglo ya está en el catálogo.'); return; }
+    if (existente && !confirm(`El catálogo tiene este arreglo a ${pesos(existente.precio)}. ¿Actualizar a ${pesos(it.unitario)}?`)) return;
+    mutar((dt) => {
+      const c = dt.catalogo.find((x) => clave(x.descripcion) === clave(it.descripcion));
+      if (c) c.precio = it.unitario;
+      else dt.catalogo.unshift({ id: uid(), descripcion: it.descripcion.trim(), precio: it.unitario, categoria: 'Arreglos guardados' });
+    });
+    avisar(existente ? 'Precio actualizado en el catálogo.' : 'Arreglo guardado en el catálogo.');
+  };
 
   async function mensajeWhatsApp() {
-    const texto = `Hola${d!.cliente ? ' ' + d!.cliente : ''}, te compartimos la ${nombreTipo(d!).toLowerCase()} N° ${d!.numero}` +
+    const texto = `Hola${d!.cliente ? ' ' + d!.cliente : ''}, te compartimos la ${nombreTipo(d!).toLowerCase()} ${codigo}` +
       (d!.evento ? ` para ${d!.evento.toLowerCase()}` : '') + (d!.fechaEvento ? ` del ${fechaDiaMes(d!.fechaEvento)}` : '') +
       `.\n\n${d!.tipo === 'cobro' && d!.cobro !== 'total' ? 'Valor a pagar' : 'Total'}: ${pesos(m.aPagar)}` +
       `\n\nTe adjuntamos el PDF. Quedamos atentos. 🌿\n${datos!.ajustes.negocio.nombre}`;
@@ -90,7 +107,7 @@ export function Editor() {
     } else if (v === 'duplicar') {
       let id = ''; mutar((dt) => { id = duplicar(dt, d!).id; }, true);
       router.push(`/panel/doc?id=${id}`); avisar('Documento duplicado.');
-    } else if (v === 'borrar' && confirm(`¿Eliminar ${nombreTipo(d!).toLowerCase()} N° ${d!.numero}? No se puede deshacer.`)) {
+    } else if (v === 'borrar' && confirm(`¿Eliminar ${nombreTipo(d!).toLowerCase()} ${codigo}? No se puede deshacer.`)) {
       mutar((dt) => { dt.documentos = dt.documentos.filter((x) => x.id !== d!.id); }, true);
       router.push('/panel'); avisar('Documento eliminado.');
     }
@@ -107,7 +124,7 @@ export function Editor() {
     <div>
       <div className="editor-barra">
         <Link className="btn icono" href="/panel" aria-label="Volver" title="Volver">←</Link>
-        <h1 className="titulo">{nombreTipo(d)} N° {d.numero}</h1>
+        <h1 className="titulo">{nombreTipo(d)} <span className="codigo">{codigo}</span></h1>
         <SelectorEstado doc={d} />
         <div className="acciones">
           <button className="btn" type="button" onClick={mensajeWhatsApp}>Mensaje WhatsApp</button>
@@ -135,10 +152,13 @@ export function Editor() {
               <Campo etiqueta="Cliente / solicitud" completo render={txt('cliente', { placeholder: 'Nombre del cliente', autoComplete: 'off' })} />
               <Campo etiqueta="Tipo de evento" render={txt('evento', { list: 'lista-eventos', placeholder: 'Cumpleaños, boda…' })} />
               <Campo etiqueta="Fecha del evento" render={fch('fechaEvento')} />
-              <Campo etiqueta="Lugar" completo render={txt('lugar', { placeholder: 'Ej. Hotel / salón y barrio' })} />
+              <Campo etiqueta="Lugar" completo render={(id) => (
+                <CampoLugar id={id} valor={d.lugar} distancia placeholder="Escribe el hotel, salón o dirección…"
+                  onCambio={(t) => cambiar((doc) => { doc.lugar = t; })} />
+              )} />
               <Campo etiqueta="Fecha de solicitud" render={fch('fechaSolicitud')} />
               <Campo etiqueta="Fecha del documento" render={fch('fechaDoc')} />
-              <Campo etiqueta="N° de documento" render={(id) => (
+              <Campo etiqueta={`Consecutivo (${codigo})`} render={(id) => (
                 <input id={id} type="text" inputMode="numeric" value={String(d.numero)} onChange={(e) => cambiar((doc) => { doc.numero = num(e.target.value) || doc.numero; })} />
               )} />
             </div>
@@ -170,6 +190,17 @@ export function Editor() {
                     <div className="acciones">
                       <button className="btn icono" type="button" title="Subir" aria-label="Subir" disabled={i === 0} onClick={() => mover(i, -1)}><Icono.arriba /></button>
                       <button className="btn icono" type="button" title="Bajar" aria-label="Bajar" disabled={i === d.items.length - 1} onClick={() => mover(i, 1)}><Icono.abajo /></button>
+                      {(() => {
+                        const enCat = enCatalogo(it);
+                        const igual = enCat && enCat.precio === it.unitario;
+                        return (
+                          <button className={'btn icono guardar-item' + (igual ? ' guardado' : '')} type="button" disabled={!it.descripcion.trim()}
+                            title={igual ? 'Ya está guardado en el catálogo' : enCat ? 'Actualizar el precio en el catálogo' : 'Guardar este arreglo en el catálogo'}
+                            aria-label={igual ? 'Guardado en el catálogo' : 'Guardar en el catálogo'} onClick={() => guardarEnCatalogo(it)}>
+                            <Icono.guardar />
+                          </button>
+                        );
+                      })()}
                       <button className="btn icono" type="button" title="Quitar" aria-label="Quitar" onClick={() => cambiar((doc) => { doc.items.splice(i, 1); })}><Icono.borrar /></button>
                     </div>
                   </div>

@@ -88,8 +88,33 @@ model Negocio {
   documentos Documento[]
   catalogo   Catalogo[]
   insumos    Insumo[]
+  fotos      Foto[]
 
   @@map("negocio")
+}
+
+/// Fotos de eventos para el carrusel de la página pública.
+/// La imagen vive en Cloudinary (subida firmada desde el servidor, SIN metadatos ni ubicación GPS);
+/// aquí solo queda su registro.
+model Foto {
+  negocioId  String   @db.Uuid
+  id         String
+  titulo     String   @default("")
+  categoria  String   @default("")
+  orden      Int      @default(0)
+  publicada  Boolean  @default(true)
+  ancho      Int
+  alto       Int
+  /// public_id y versión del recurso en Cloudinary.
+  publicId   String
+  version    Int      @default(0)
+  creado     DateTime @default(now())
+  actualizado DateTime @updatedAt
+  negocio    Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, id])
+  @@index([negocioId, publicada, orden])
+  @@map("foto")
 }
 
 /// Lista de correos con acceso. Solo estos correos pueden entrar con Google.

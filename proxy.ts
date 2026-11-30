@@ -14,7 +14,8 @@ export function proxy(request: NextRequest) {
     // En desarrollo, las herramientas de Next (indicador y overlay de errores) inyectan estilos en línea.
     // Si hay nonce, el navegador ignora 'unsafe-inline', por eso en dev va sin nonce. Producción queda estricta.
     esDev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
-    "img-src 'self' blob: data:",
+    "img-src 'self' blob: data: https://res.cloudinary.com", // fotos de eventos (Cloudinary)
+    "media-src 'self' https://res.cloudinary.com", // video del inicio (Cloudinary)
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

@@ -72,7 +72,10 @@ export const FormulaSchema = z.object({
 });
 
 export const AjustesSchema = z.object({
-  negocio: z.object({ nombre: texto(200), nit: texto(50), ciudad: texto(100), correo: texto(200), telefono: texto(50) }),
+  negocio: z.object({
+    nombre: texto(200), nit: texto(50), ciudad: texto(100), correo: texto(200), telefono: texto(50),
+    direccionTaller: texto(300).default(''), mostrarTallerEnMapa: z.boolean().default(false),
+  }),
   pago: z.object({ banco: texto(100), tipoCuenta: texto(100), numero: texto(60), llave: texto(80).default(''), titular: texto(200), documento: texto(60) }),
   firmante: z.object({ nombre: texto(200), cel: texto(50), cc: texto(50) }),
   // Firma como imagen embebida (máx. ~600 KB en base64).
@@ -80,6 +83,8 @@ export const AjustesSchema = z.object({
   politicas: texto(5000),
   siguienteNumero: z.number().int().min(1).max(10_000_000),
   siguienteCobro: z.number().int().min(1).max(10_000_000),
+  prefijoCotizacion: z.string().regex(/^[A-Z0-9]{1,6}$/).default('FFE'),
+  prefijoCobro: z.string().regex(/^[A-Z0-9]{1,6}$/).default('FFC'),
   anticipoPct: z.number().min(1).max(100),
   formula: FormulaSchema,
 });
@@ -96,3 +101,23 @@ export const SyncSchema = z.object({
 }).strict();
 
 export type SyncBody = z.infer<typeof SyncSchema>;
+
+export const CATEGORIAS_FOTO = ['', 'Bodas', 'Eventos', 'Corporativos', 'Otros'] as const;
+
+/** Cambios permitidos a una foto desde el panel. */
+export const FotoCambioSchema = z.object({
+  titulo: texto(120).optional(),
+  categoria: z.enum(CATEGORIAS_FOTO).optional(),
+  publicada: z.boolean().optional(),
+  orden: z.number().int().min(-1_000_000).max(1_000_000).optional(),
+}).strict();
+export type FotoCambio = z.infer<typeof FotoCambioSchema>;
+
+/** Búsqueda de lugares y distancia (Google Maps desde el servidor). */
+export const BusquedaLugarSchema = z.object({
+  q: z.string().trim().min(2).max(120),
+  sesion: z.string().regex(/^[A-Za-z0-9-]{8,64}$/).optional(),
+});
+export const DistanciaSchema = z.object({
+  destino: z.string().trim().min(3).max(300),
+});

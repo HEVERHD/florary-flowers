@@ -1,12 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { mutar, useDatos } from '@/lib/almacen.ts';
 import { fecha, fechaDiaMes, pesos, sinTildes } from '@/lib/formato.ts';
-import { montos, nuevoDocumento } from '@/lib/negocio.ts';
+import { codigoDoc, codigoOrigen, montos, nuevoDocumento } from '@/lib/negocio.ts';
 import type { Documento } from '@/lib/tipos.ts';
-import { Cargando, SelectorEstado } from './ui.tsx';
+import { Cargando, Icono, SelectorEstado } from './ui.tsx';
 
 export function Inicio() {
   const datos = useDatos();
@@ -25,8 +26,12 @@ export function Inicio() {
   const aprobadas = docs.filter((d) => d.tipo === 'cotizacion' && (d.estado === 'aprobada' || d.estado === 'pagada')).length;
   const porCobrar = docs.filter((d) => d.tipo === 'cobro' && d.estado !== 'pagada').reduce((s, d) => s + montos(d, pctAnt).aPagar, 0);
 
-  const q = sinTildes(texto);
-  const visibles = docs.filter((d) => (tipo === 'todos' || d.tipo === tipo) && (!q || sinTildes(`${d.numero} ${d.cliente} ${d.evento} ${d.lugar}`).includes(q)));
+  // Busca por consecutivo (FFE/FFC, con o sin ceros), cliente o nombre de la boda, evento y lugar.
+  const q = sinTildes(texto).trim();
+  const textoBusqueda = (d: Documento) => sinTildes([
+    codigoDoc(d, datos.ajustes), d.numero, codigoOrigen(d, datos.ajustes) ?? '', d.cliente, d.evento, d.lugar,
+  ].join(' '));
+  const visibles = docs.filter((d) => (tipo === 'todos' || d.tipo === tipo) && (!q || q.split(/\s+/).every((p) => textoBusqueda(d).includes(p))));
   const abrir = (id: string) => router.push(`/panel/doc?id=${encodeURIComponent(id)}`);
   const crear = () => {
     let id = '';
@@ -39,10 +44,15 @@ export function Inicio() {
       <div className="cabecera">
         <div>
           <p className="eyebrow">Panel</p>
-          <h1 className="titulo">Hola, {datos.ajustes.negocio.nombre || 'Florary'}</h1>
+          <h1 className="titulo">Hola, Florary, <span className="titulo-suave">bienvenido a tu espacio</span></h1>
           <p className="subtitulo">Cotiza, ajusta precios y descarga el PDF listo para enviar a tu cliente.</p>
         </div>
-        <button className="btn primario" onClick={crear}>+ Nueva cotización</button>
+        <div className="acciones">
+          <Link className="btn primario" href="/panel/calcular" onClick={() => mutar((dt) => { dt.calc.modo = 'arreglo'; })}>
+            <Icono.calcular /> Cotizar arreglo
+          </Link>
+          <button className="btn primario" onClick={crear}>+ Nueva cotización</button>
+        </div>
       </div>
 
       <div className="stats">
@@ -52,7 +62,7 @@ export function Inicio() {
       </div>
 
       <div className="filtros">
-        <input type="search" placeholder="Buscar por cliente, evento, lugar o número…" aria-label="Buscar" value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <input type="search" placeholder="Buscar por consecutivo (FFE-2026-0012), cliente, boda o evento, lugar…" aria-label="Buscar" value={texto} onChange={(e) => setTexto(e.target.value)} />
         <select aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value as typeof tipo)}>
           <option value="todos">Todos</option>
           <option value="cotizacion">Cotizaciones</option>
@@ -68,7 +78,7 @@ export function Inicio() {
           </div>
         ) : visibles.map((d) => (
           <div key={d.id} className="doc-item" role="link" tabIndex={0} onClick={() => abrir(d.id)} onKeyDown={(e) => { if (e.key === 'Enter') abrir(d.id); }}>
-            <div className="doc-num">{d.numero}</div>
+            <div className="doc-num">{codigoDoc(d, datos.ajustes)}</div>
             <div className="doc-info">
               <div className="cliente"><span className={'badge ' + d.tipo}>{d.tipo === 'cobro' ? 'Cobro' : 'Cotización'}</span>{d.cliente || 'Sin cliente'}</div>
               <div className="meta">{[d.evento, fechaDiaMes(d.fechaEvento), d.lugar].filter(Boolean).join(' · ') || 'Sin datos del evento'}</div>

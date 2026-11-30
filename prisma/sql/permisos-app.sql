@@ -7,7 +7,7 @@ GRANT USAGE ON SCHEMA public TO florary_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON "user", "session", "account", "verification" TO florary_app;
 GRANT SELECT, UPDATE ON "negocio" TO florary_app;
 GRANT SELECT ON "miembro" TO florary_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON "documento", "catalogo", "insumo" TO florary_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON "documento", "catalogo", "insumo", "foto" TO florary_app;
 
 -- Comprobación: debe devolver rolbypassrls = false
 SELECT rolname, rolbypassrls, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'florary_app';

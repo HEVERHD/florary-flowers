@@ -1,5 +1,5 @@
 import { hoyISO, num, uid } from './formato.ts';
-import type { Datos, Documento, Item } from './tipos.ts';
+import type { Ajustes, Datos, Documento, Item } from './tipos.ts';
 
 export const subtotalItem = (it: Item): number => num(it.cantidad) * Math.max(1, num(it.dias) || 1) * num(it.unitario);
 export const totalDoc = (d: Documento): number => d.items.reduce((s, it) => s + subtotalItem(it), 0);
@@ -27,9 +27,23 @@ export function montos(d: Documento, anticipoPct: number): Montos {
   return { total, pct, aPagar: total, filas: [{ etiqueta: 'Total a pagar', valor: total, fuerte: true }] };
 }
 
-export const nombreTipo = (d: Documento): string => (d.tipo === 'cobro' ? 'Cuenta de cobro' : 'Cotización');
-export const nombreArchivo = (d: Documento): string =>
-  `${nombreTipo(d)} N°${d.numero} ${d.cliente || ''} - Florary`.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+export const nombreTipo = (d: Pick<Documento, 'tipo'>): string => (d.tipo === 'cobro' ? 'Cuenta de cobro' : 'Cotización');
+
+type Prefijos = Partial<Pick<Ajustes, 'prefijoCotizacion' | 'prefijoCobro'>>;
+
+/** Consecutivo visible: FFE-2026-0012 (cotización) o FFC-2026-0001 (cuenta de cobro). Prefijos editables en Ajustes. */
+export function codigoDoc(d: Pick<Documento, 'tipo' | 'numero'> & Partial<Pick<Documento, 'fechaDoc' | 'creado'>>, a?: Prefijos): string {
+  const prefijo = (d.tipo === 'cobro' ? a?.prefijoCobro || 'FFC' : a?.prefijoCotizacion || 'FFE').toUpperCase();
+  const anio = /^\d{4}/.test(d.fechaDoc ?? '') ? (d.fechaDoc as string).slice(0, 4) : String(new Date(d.creado || Date.now()).getFullYear());
+  return `${prefijo}-${anio}-${String(num(d.numero)).padStart(4, '0')}`;
+}
+
+/** Consecutivo de la cotización de origen de una cuenta de cobro. */
+export const codigoOrigen = (d: Documento, a?: Prefijos): string | null =>
+  d.origenNumero ? codigoDoc({ tipo: 'cotizacion', numero: d.origenNumero, fechaDoc: d.fechaDoc, creado: d.creado }, a) : null;
+
+export const nombreArchivo = (d: Documento, a?: Prefijos): string =>
+  `${codigoDoc(d, a)} ${nombreTipo(d)} ${d.cliente || ''} - Florary`.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
 
 export function nuevoDocumento(datos: Datos): Documento {
   const a = datos.ajustes;

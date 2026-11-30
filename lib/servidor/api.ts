@@ -35,10 +35,12 @@ export function problema(status: number, title: string, detail?: string, extra?:
   });
 }
 
-const json = (cuerpo: unknown, status = 200) =>
+export const json = (cuerpo: unknown, status = 200) =>
   new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
-async function autorizar(req: Request, deps: Deps, mutacion: boolean): Promise<{ negocioId: string } | Response> {
+export type DepsAuth = Pick<Deps, 'sesion' | 'miembro' | 'limite' | 'origenPublico'>;
+
+export async function autorizar(req: Request, deps: DepsAuth, mutacion: boolean): Promise<{ negocioId: string } | Response> {
   if (mutacion) {
     // Defensa CSRF: las escrituras solo se aceptan desde el propio sitio.
     const origen = req.headers.get('origin');

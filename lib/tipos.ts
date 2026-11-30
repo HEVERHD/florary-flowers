@@ -79,8 +79,22 @@ export interface Formula {
   redondeo: number;
 }
 
+/** Foto de evento tal como la ve el panel (URLs de Cloudinary ya armadas por el servidor). */
+export interface FotoVista {
+  id: string;
+  titulo: string;
+  categoria: string;
+  orden: number;
+  publicada: boolean;
+  ancho: number;
+  alto: number;
+  miniatura: string;
+  imagen: string;
+}
+
 export interface Ajustes {
-  negocio: { nombre: string; nit: string; ciudad: string; correo: string; telefono: string };
+  /** direccionTaller: origen para calcular distancias (no sale en el PDF). */
+  negocio: { nombre: string; nit: string; ciudad: string; correo: string; telefono: string; direccionTaller: string; mostrarTallerEnMapa: boolean };
   /** llave: Llave Bre-B (pagos inmediatos), opcional. */
   pago: { banco: string; tipoCuenta: string; numero: string; llave: string; titular: string; documento: string };
   firmante: { nombre: string; cel: string; cc: string };
@@ -88,12 +102,17 @@ export interface Ajustes {
   politicas: string;
   siguienteNumero: number;
   siguienteCobro: number;
+  /** Prefijos del consecutivo: FFE-2026-0012 / FFC-2026-0001. */
+  prefijoCotizacion: string;
+  prefijoCobro: string;
   anticipoPct: number;
   formula: Formula;
 }
 
 export interface Calculo {
   modo: ModoCalculo;
+  /** Lugar del evento (logística: para ver la distancia desde el taller). */
+  lugar?: string;
   nombre: string;
   descripcion: string;
   cantidad: string;

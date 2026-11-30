@@ -13,6 +13,7 @@ const ENLACES = [
   { href: '/panel', clave: 'inicio', texto: 'Documentos', icono: Icono.inicio },
   { href: '/panel/calcular', clave: 'calcular', texto: 'Calcular', icono: Icono.calcular },
   { href: '/panel/catalogo', clave: 'catalogo', texto: 'Catálogo', icono: Icono.catalogo },
+  { href: '/panel/fotos', clave: 'fotos', texto: 'Fotos', icono: Icono.fotos },
   { href: '/panel/ajustes', clave: 'ajustes', texto: 'Ajustes', icono: Icono.ajustes },
 ] as const;
 
@@ -58,7 +59,7 @@ function ZonaImpresion() {
   useEffect(() => {
     if (!doc) return;
     const titulo = document.title;
-    document.title = nombreArchivo(doc);
+    document.title = nombreArchivo(doc, datos?.ajustes);
     const fin = () => { document.title = titulo; imprimir(null); };
     window.addEventListener('afterprint', fin, { once: true });
     const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('#print-root img'));
@@ -66,7 +67,7 @@ function ZonaImpresion() {
     Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))))
       .then(() => setTimeout(() => { if (!cancelado) window.print(); }, 50));
     return () => { cancelado = true; window.removeEventListener('afterprint', fin); };
-  }, [doc]);
+  }, [doc]); // eslint-disable-line react-hooks/exhaustive-deps -- solo al pedir una impresión
   if (!doc || !datos) return null;
   return <div id="print-root"><DocumentoA4 doc={doc} ajustes={datos.ajustes} /></div>;
 }

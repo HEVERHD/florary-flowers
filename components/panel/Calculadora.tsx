@@ -7,8 +7,9 @@ import { calcVacio } from '@/lib/datosIniciales.ts';
 import { avisar, mutar, useDatos } from '@/lib/almacen.ts';
 import { dec, pesos, sinTildes, uid } from '@/lib/formato.ts';
 import { CATEGORIAS, calcularPrecio, costoComponente, nombreCategoria, precioUnidad } from '@/lib/formula.ts';
-import { nuevoDocumento } from '@/lib/negocio.ts';
+import { codigoDoc, nuevoDocumento } from '@/lib/negocio.ts';
 import type { Componente, Datos, ModoCalculo } from '@/lib/tipos.ts';
+import { CampoLugar } from './CampoLugar.tsx';
 import { Campo, Cargando, Icono } from './ui.tsx';
 
 const fmtDec = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 1 });
@@ -68,16 +69,16 @@ export function Calculadora() {
   const agregarACotizacion = () => {
     if (!c.componentes.length) { avisar('Agrega insumos primero.'); return; }
     let docId = '';
-    let numero = 0;
+    let codigo = '';
     mutar((dt) => {
       const doc = dt.documentos.find((x) => x.id === destinoActual) ?? nuevoDocumento(dt);
       doc.items.push({ id: uid(), descripcion: descCot(), cantidad, dias: 1, unitario: r.precio });
       doc.actualizado = Date.now();
       dt.calc.docId = null;
-      docId = doc.id; numero = doc.numero;
+      docId = doc.id; codigo = codigoDoc(doc, dt.ajustes);
     }, true);
     router.push(`/panel/doc?id=${docId}`);
-    avisar(`Agregado a la cotización N° ${numero}.`);
+    avisar(`Agregado a la cotización ${codigo}.`);
   };
 
   const guardarEnCatalogo = () => {
@@ -166,7 +167,7 @@ export function Calculadora() {
       </div>
 
       {docDestino && (
-        <p className="aviso mb-16">Calculando para la cotización N° {docDestino.numero}{docDestino.cliente ? ' · ' + docDestino.cliente : ''}.{' '}
+        <p className="aviso mb-16">Calculando para la cotización {codigoDoc(docDestino, datos.ajustes)}{docDestino.cliente ? ' · ' + docDestino.cliente : ''}.{' '}
           <Link href={`/panel/doc?id=${docDestino.id}`}>Volver a la cotización</Link></p>
       )}
       {enCatalogo && <p className="aviso mb-16">Editando la receta de “{enCatalogo.descripcion.slice(0, 60)}”. “Actualizar en catálogo” cambia su precio.</p>}
@@ -182,6 +183,12 @@ export function Calculadora() {
               <Campo etiqueta={esLog ? 'Cantidad' : 'Cantidad de arreglos'} render={(id) => (
                 <input id={id} type="text" inputMode="numeric" value={c.cantidad} onChange={(e) => cambiarCalc((dt) => { dt.calc.cantidad = e.target.value; })} />
               )} />
+              {esLog && (
+                <Campo etiqueta="Lugar del evento (para ver la distancia y elegir el camión)" completo render={(id) => (
+                  <CampoLugar id={id} distancia valor={c.lugar ?? docDestino?.lugar ?? ''} placeholder="Hotel, salón o dirección del evento"
+                    onCambio={(t) => cambiarCalc((dt) => { dt.calc.lugar = t; })} />
+                )} />
+              )}
               <Campo etiqueta="Texto para la cotización (opcional)" completo render={(id) => (
                 <textarea id={id} rows={2} value={c.descripcion} onChange={(e) => cambiarCalc((dt) => { dt.calc.descripcion = e.target.value; })}
                   placeholder={esLog ? 'Transporte, logística, montaje y desmontaje' : 'Arreglos para centros de mesa redonda en flores y tonos surtidos'} />
@@ -233,7 +240,7 @@ export function Calculadora() {
               <label className="etiqueta" htmlFor="destino">Agregar a</label>
               <select id="destino" value={destinoActual} onChange={(e) => setDestino(e.target.value)}>
                 <option value="">+ Nueva cotización</option>
-                {cotizaciones.map((x) => <option key={x.id} value={x.id}>Cotización N° {x.numero} · {x.cliente || 'sin cliente'}</option>)}
+                {cotizaciones.map((x) => <option key={x.id} value={x.id}>{codigoDoc(x, datos.ajustes)} · {x.cliente || 'sin cliente'}</option>)}
               </select>
               <button className="btn primario" type="button" onClick={agregarACotizacion}>Agregar a la cotización</button>
               <button className="btn" type="button" onClick={guardarEnCatalogo}>{enCatalogo ? 'Actualizar en catálogo' : 'Guardar en catálogo'}</button>

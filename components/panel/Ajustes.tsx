@@ -4,7 +4,9 @@ import { useRef, type ChangeEvent } from 'react';
 import { normalizar } from '@/lib/datosIniciales.ts';
 import { avisar, mutar, obtener, reemplazar, useDatos } from '@/lib/almacen.ts';
 import { hoyISO, num } from '@/lib/formato.ts';
+import { codigoDoc } from '@/lib/negocio.ts';
 import type { Ajustes as TAjustes, Formula } from '@/lib/tipos.ts';
+import { CampoLugar } from './CampoLugar.tsx';
 import { Campo, Cargando } from './ui.tsx';
 
 type Seccion = 'negocio' | 'pago' | 'firmante';
@@ -95,7 +97,15 @@ export function Ajustes() {
             {texto('negocio', 'ciudad', 'Ciudad')}
             {texto('negocio', 'correo', 'Correo', { type: 'email' })}
             {texto('negocio', 'telefono', 'Teléfono', { type: 'tel' })}
+            <Campo etiqueta="Dirección del taller (para calcular distancias; no sale en el PDF)" completo render={(id) => (
+              <CampoLugar id={id} valor={a.negocio.direccionTaller ?? ''} placeholder="Barrio y dirección del taller en Cartagena"
+                onCambio={(t) => mutar(() => { a.negocio.direccionTaller = t; })} />
+            )} />
           </div>
+          <label className="check mt-12">
+            <input type="checkbox" checked={!!a.negocio.mostrarTallerEnMapa} onChange={(e) => mutar(() => { a.negocio.mostrarTallerEnMapa = e.target.checked; })} />
+            <span>Mostrar el taller en el mapa de la página pública (si no, se muestra Cartagena en general)</span>
+          </label>
         </section>
 
         <section className="card">
@@ -138,6 +148,14 @@ export function Ajustes() {
             <Campo etiqueta="Siguiente N° de cuenta de cobro" render={(id) => (
               <input id={id} type="number" min={1} value={a.siguienteCobro} onChange={(e) => mutar(() => { a.siguienteCobro = num(e.target.value) || 1; })} />
             )} />
+            {(['prefijoCotizacion', 'prefijoCobro'] as const).map((clave) => (
+              <Campo key={clave} etiqueta={clave === 'prefijoCotizacion' ? 'Prefijo de cotizaciones' : 'Prefijo de cuentas de cobro'} render={(id) => (
+                <input id={id} type="text" maxLength={6} value={a[clave] ?? ''} placeholder={clave === 'prefijoCotizacion' ? 'FFE' : 'FFC'}
+                  onChange={(e) => mutar(() => { a[clave] = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); })}
+                  onBlur={() => mutar(() => { if (!a[clave]) a[clave] = clave === 'prefijoCotizacion' ? 'FFE' : 'FFC'; })} />
+              )} />
+            ))}
+            <p className="ayuda completo">Así se verán: <b>{codigoDoc({ tipo: 'cotizacion', numero: a.siguienteNumero }, a)}</b> y <b>{codigoDoc({ tipo: 'cobro', numero: a.siguienteCobro }, a)}</b>.</p>
             <Campo etiqueta="Anticipo (%)" render={(id) => (
               <input id={id} type="number" min={1} max={100} value={a.anticipoPct} onChange={(e) => mutar(() => { a.anticipoPct = Math.min(100, num(e.target.value) || 50); })} />
             )} />

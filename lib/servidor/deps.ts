@@ -2,6 +2,13 @@ import { crearLimitador, type Deps } from './api.ts';
 import { auth } from './auth.ts';
 import { buscarMiembro } from './db.ts';
 import { escribirCambios, leerNegocio } from './repositorio.ts';
+import type { DepsFotos } from './apiFotos.ts';
+import { configCloudinary } from './cloudinary.ts';
+import { actualizarFoto, borrarFoto, crearFoto, listarFotos } from './fotosRepo.ts';
+import type { DepsLugares } from './apiLugares.ts';
+import { buscarLugares, calcularDistancia, claveMaps } from './mapas.ts';
+import { conNegocio } from './db.ts';
+import type { Ajustes } from '../tipos.ts';
 
 const limite = crearLimitador(120, 60_000);
 
@@ -16,4 +23,39 @@ export const depsReales: Deps = {
   escribir: escribirCambios,
   limite,
   origenPublico: process.env.BETTER_AUTH_URL ? new URL(process.env.BETTER_AUTH_URL).origin : undefined,
+};
+
+// Subidas: límite propio, más bajo (cada una pasa por sharp y Cloudinary).
+const limiteFotos = crearLimitador(40, 60_000);
+
+export const depsFotos: DepsFotos = {
+  sesion: depsReales.sesion,
+  miembro: depsReales.miembro,
+  limite: limiteFotos,
+  origenPublico: depsReales.origenPublico,
+  listar: listarFotos,
+  crear: crearFoto,
+  actualizar: actualizarFoto,
+  borrar: borrarFoto,
+  disponible: () => configCloudinary() !== null,
+};
+
+// Autocompletar dispara una consulta por pausa al escribir: límite generoso pero acotado.
+const limiteLugares = crearLimitador(90, 60_000);
+
+/** Ajustes del negocio (para la dirección del taller y el mapa público). */
+export async function ajustesNegocio(negocioId: string): Promise<Ajustes | null> {
+  const n = await conNegocio(negocioId, (tx) => tx.negocio.findUnique({ where: { id: negocioId }, select: { ajustes: true } }));
+  return (n?.ajustes as unknown as Ajustes) ?? null;
+}
+
+export const depsLugares: DepsLugares = {
+  sesion: depsReales.sesion,
+  miembro: depsReales.miembro,
+  limite: limiteLugares,
+  origenPublico: depsReales.origenPublico,
+  clave: claveMaps,
+  buscar: buscarLugares,
+  origen: async (negocioId) => (await ajustesNegocio(negocioId))?.negocio?.direccionTaller ?? '',
+  distancia: calcularDistancia,
 };

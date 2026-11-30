@@ -43,7 +43,7 @@ for (const s of [
   `GRANT SELECT, INSERT, UPDATE, DELETE ON "user", "session", "account", "verification" TO ${ROL}`,
   `GRANT SELECT, UPDATE ON "negocio" TO ${ROL}`,
   `GRANT SELECT ON "miembro" TO ${ROL}`,
-  `GRANT SELECT, INSERT, UPDATE, DELETE ON "documento", "catalogo", "insumo" TO ${ROL}`,
+  `GRANT SELECT, INSERT, UPDATE, DELETE ON "documento", "catalogo", "insumo", "foto" TO ${ROL}`,
   `REVOKE CREATE ON DATABASE "${urlDueno.pathname.slice(1)}" FROM ${ROL}`,
 ]) await c.query(s);
 

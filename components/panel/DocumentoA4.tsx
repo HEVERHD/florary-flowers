@@ -1,5 +1,5 @@
 import { cap, dinero, fechaCorta, fechaDiaMes, fechaLarga, num, pesos } from '@/lib/formato.ts';
-import { montos, nombreTipo, subtotalItem } from '@/lib/negocio.ts';
+import { codigoDoc, codigoOrigen, montos, nombreTipo, subtotalItem } from '@/lib/negocio.ts';
 import { numeroALetras } from '@/lib/numeroALetras.ts';
 import type { Ajustes, Documento } from '@/lib/tipos.ts';
 
@@ -31,7 +31,8 @@ export function DocumentoA4({ doc: d, ajustes: a }: { doc: Documento; ajustes: A
     ['FECHA DEL EVENTO', fechaCorta(d.fechaEvento)],
     ['LUGAR DE EXPERIENCIA', lugar.toUpperCase()],
   ];
-  if (esCobro && d.origenNumero) datos.push(['COTIZACIÓN DE REFERENCIA', `N° ${d.origenNumero}`]);
+  const origen = esCobro ? codigoOrigen(d, a) : null;
+  if (origen) datos.push(['COTIZACIÓN DE REFERENCIA', origen]);
   const politicas = String(a.politicas || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   const p = a.pago;
   const fm = a.firmante;
@@ -68,7 +69,7 @@ export function DocumentoA4({ doc: d, ajustes: a }: { doc: Documento; ajustes: A
         </div>
       </div>
 
-      <div className="doc-tipo">{nombreTipo(d).toUpperCase()} N° {d.numero}</div>
+      <div className="doc-tipo">{nombreTipo(d).toUpperCase()} · {codigoDoc(d, a)}</div>
       <p className="doc-intro">{intro}</p>
 
       <table className="doc-datos"><tbody>
