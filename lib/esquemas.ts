@@ -30,6 +30,7 @@ export const DocumentoSchema = z.object({
   origenNumero: z.number().int().nullable(),
   clienteId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).nullable().optional(),
   items: z.array(ItemSchema).max(500),
+  notas: texto(1000).optional(),
   creado: z.number(),
   actualizado: z.number(),
 });
@@ -87,6 +88,7 @@ export const AjustesSchema = z.object({
   // Firma como imagen embebida (máx. ~600 KB en base64).
   firma: z.union([z.literal(''), z.string().max(850_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/)]),
   politicas: texto(5000),
+  notaLegalCobro: texto(1500).default(''),
   siguienteNumero: z.number().int().min(1).max(10_000_000),
   siguienteCobro: z.number().int().min(1).max(10_000_000),
   prefijoCotizacion: z.string().regex(/^[A-Z0-9]{1,6}$/).default('FFE'),

@@ -204,6 +204,10 @@ export function Editor() {
                 </select>
               )} />
               <p className="ayuda">El porcentaje del anticipo se cambia en Ajustes.</p>
+              <Campo etiqueta="Notas para el cliente (opcional, salen en la cuenta de cobro)" render={(id) => (
+                <textarea id={id} rows={2} maxLength={1000} placeholder="Ej. Pago máximo a 30 días." value={d.notas ?? ''}
+                  onChange={(e) => cambiar((doc) => { doc.notas = e.target.value; })} />
+              )} />
             </section>
           )}
 

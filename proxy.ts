@@ -18,6 +18,8 @@ export function proxy(request: NextRequest) {
     "media-src 'self' https://res.cloudinary.com", // video del inicio (Cloudinary)
     "font-src 'self'",
     "connect-src 'self'",
+    "worker-src 'self'", // service worker del panel (app instalable)
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

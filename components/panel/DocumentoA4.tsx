@@ -2,6 +2,7 @@ import { cap, dinero, fechaCorta, fechaDiaMes, fechaLarga, num, pesos } from '@/
 import { codigoDoc, codigoOrigen, montos, nombreTipo, subtotalItem } from '@/lib/negocio.ts';
 import { numeroALetras } from '@/lib/numeroALetras.ts';
 import type { Ajustes, Cliente, Documento } from '@/lib/tipos.ts';
+import { CuentaCobroA4 } from './CuentaCobroA4.tsx';
 
 const SIGLA_DOC: Record<Cliente['tipoDoc'], string> = { '': '', CC: 'C.C.', NIT: 'NIT', CE: 'C.E.', PAS: 'Pasaporte' };
 
@@ -11,9 +12,10 @@ function Dinero({ valor }: { valor: number }) {
 
 /** La cotización / cuenta de cobro en tamaño A4, con el diseño de la plantilla de Florary. */
 export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; ajustes: Ajustes; cliente?: Cliente }) {
+  if (d.tipo === 'cobro') return <CuentaCobroA4 doc={d} ajustes={a} cliente={cliente} />;
   const n = a.negocio;
   const m = montos(d, a.anticipoPct);
-  const esCobro = d.tipo === 'cobro';
+  const esCobro = false; // la cuenta de cobro tiene su propio diseño (CuentaCobroA4)
   const lugar = (d.lugar || '').trim();
   const diaEvento = fechaDiaMes(d.fechaEvento);
 

@@ -775,3 +775,50 @@ dialog.confirmar.peligro .confirmar-icono { background: #F7E1DA; color: #A4483B;
 .interruptor[aria-checked="false"] span { left: 2px; }
 .interruptor:focus-visible { outline: 2px solid var(--marca-claro); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .interruptor, .interruptor span { transition: none; } }
+
+/* Botón para instalar el panel como app de escritorio */
+.instalar { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 4px; padding: 10px 12px; border: 1px dashed var(--marca-borde); border-radius: 12px; background: var(--marca-suave); color: var(--marca); font: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+.instalar:hover { background: #fff; border-color: var(--marca); }
+.instalar span { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.instalar small { font-size: 11px; font-weight: 400; color: var(--texto-suave); }
+.instalar svg { flex: none; }
+
+/* ===== Cuenta de cobro A4: diseño minimalista (la cotización conserva el suyo) ===== */
+.doc.cobro { padding: 16mm 17mm 14mm; display: flex; flex-direction: column; color: #2A2E27; font-size: 9pt; line-height: 1.4; }
+.doc.cobro h4 { margin: 0 0 2mm; font-size: 6.8pt; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #7D8574; }
+.doc.cobro p { margin: 0; }
+.cc-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-bottom: 6mm; border-bottom: .8pt solid #5B6B44; }
+.cc-negocio { font-size: 7pt; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #5B6B44; margin-bottom: 2mm; }
+.cc-marca img { height: 17mm; width: auto; display: block; }
+.cc-titulo { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: .8mm; }
+.cc-tipo { font-size: 7.5pt; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #5B6B44; }
+.cc-codigo { font-size: 17pt; font-weight: 600; color: #1F2A18; letter-spacing: .02em; }
+.cc-fecha { font-size: 8pt; color: #6F7668; }
+.cc-estado { margin-top: 1.2mm; padding: .7mm 3mm; border: .7pt solid #5B6B44; border-radius: 99px; font-size: 6.8pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #5B6B44; }
+.cc-estado.pagada { background: #5B6B44; color: #fff; }
+.cc-partes { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; padding: 6mm 0; border-bottom: .6pt solid #9CAC86; }
+.cc-partes p, .cc-pie p, .cc-banco p { font-size: 8.3pt; color: #565C50; }
+.doc.cobro .cc-nombre { font-size: 10.5pt; font-weight: 600; color: #1F2A18; margin-bottom: .8mm; }
+.cc-detalle { padding: 6mm 0 5mm; }
+.cc-detalle > p { font-size: 9.5pt; color: #2A2E27; }
+.cc-items { list-style: none; margin: 3mm 0 0; padding: 0; }
+.cc-items li { display: flex; justify-content: space-between; gap: 6mm; padding: 1.4mm 0; border-bottom: .4pt dashed #C9D2BC; font-size: 8.5pt; }
+.cc-items li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; color: #3A4034; }
+.cc-valor { margin: 1mm 0 7mm; padding: 4.5mm 6mm 5mm; border-radius: 3mm; background: #EEF0EC; border: .5pt solid #DCE0D7; }
+.cc-monto { font-size: 24pt; font-weight: 600; color: #1F2A18; letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cc-desglose { display: flex; flex-wrap: wrap; gap: 1mm 6mm; margin-top: 2mm; font-size: 7.8pt; color: #6F7668; }
+.cc-letras { margin-top: 1.5mm; font-size: 7.8pt; color: #6F7668; font-style: italic; }
+.cc-pie { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }
+.cc-firma { height: 17mm; display: flex; align-items: flex-end; margin-bottom: 1.5mm; border-bottom: .6pt solid #9CAC86; width: 60mm; }
+.cc-firma img { max-height: 16mm; max-width: 58mm; object-fit: contain; }
+.cc-firma-linea { display: block; }
+.cc-condiciones { margin-top: 6mm; }
+.doc.cobro .cc-condiciones p { font-size: 7.6pt; line-height: 1.45; color: #6F7668; margin-bottom: .6mm; }
+.cc-banco { border: .5pt solid #DCE0D7; border-radius: 3mm; overflow: hidden; }
+.cc-banco h4 { margin: 0; padding: 2.6mm 4mm; background: #EEF0EC; color: #3E4637; border-bottom: .5pt solid #DCE0D7; }
+.cc-banco-cuerpo { padding: 3.5mm 4mm; display: flex; flex-direction: column; gap: .6mm; }
+.doc.cobro .cc-banco .cc-nombre { font-size: 9.5pt; }
+.cc-otra { padding-top: 1mm; margin-top: 1mm; border-top: .4pt dashed #DCE0D7; }
+.cc-notas { margin-top: 6mm; }
+.doc.cobro .cc-notas p { font-size: 8.3pt; color: #565C50; white-space: pre-wrap; }
+.cc-legal { margin-top: auto; padding-top: 4mm; border-top: .6pt solid #9CAC86; font-size: 6.6pt; line-height: 1.45; color: #8A9083; }

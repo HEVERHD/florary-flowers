@@ -10,6 +10,7 @@ import { DocumentoA4 } from './DocumentoA4.tsx';
 import { Icono, Toast } from './ui.tsx';
 import { DialogoConfirmacion } from './Confirmar.tsx';
 import { Asistente } from './Asistente.tsx';
+import { Instalar } from './Instalar.tsx';
 
 /** Nombre de quien inició sesión (para el saludo del inicio). */
 const UsuarioContexto = createContext('');
@@ -97,6 +98,7 @@ export function Shell({ children, usuario, correo, asistenteActivo }: { children
             ))}
           </nav>
           <div className="lateral-pie">
+            <Instalar />
             <EstadoGuardado />
             <span className="lateral-correo" title={correo}>{correo}</span>
             <button className="enlace-salir" type="button" onClick={salir}><Icono.salir /> Cerrar sesión</button>

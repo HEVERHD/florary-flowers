@@ -26,6 +26,8 @@ export interface Documento {
   /** Cliente guardado al que pertenece (opcional; el nombre se guarda igual en "cliente"). */
   clienteId?: string | null;
   items: Item[];
+  /** Notas para el cliente (salen en la cuenta de cobro). */
+  notas?: string;
   creado: number;
   actualizado: number;
 }
@@ -137,6 +139,8 @@ export interface Ajustes {
   firmante: { nombre: string; cel: string; cc: string };
   firma: string;
   politicas: string;
+  /** Nota legal o tributaria al pie de las cuentas de cobro (opcional). */
+  notaLegalCobro?: string;
   siguienteNumero: number;
   siguienteCobro: number;
   /** Prefijos del consecutivo: FFE-2026-0012 / FFC-2026-0001. */

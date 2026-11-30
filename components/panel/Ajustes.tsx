@@ -209,6 +209,11 @@ export function Ajustes() {
           <Campo etiqueta="Políticas importantes (una por línea)" render={(id) => (
             <textarea id={id} rows={6} value={a.politicas} onChange={(e) => { const v = e.target.value; editar((b) => { b.politicas = v; }); }} />
           )} />
+          <Campo etiqueta="Nota legal al pie de las cuentas de cobro (opcional)" render={(id) => (
+            <textarea id={id} rows={3} maxLength={1500} value={a.notaLegalCobro ?? ''}
+              placeholder="Ej. Persona natural no responsable de IVA (Art. 437 E.T.)… Verifica el texto con tu contador."
+              onChange={(e) => { const v = e.target.value; editar((b) => { b.notaLegalCobro = v; }); }} />
+          )} />
           <div className="grid dos mt-12">
             <Campo etiqueta="Siguiente N° de cotización" render={(id) => (
               <input id={id} type="number" min={1} value={a.siguienteNumero} onChange={(e) => { const v = num(e.target.value) || 1; editar((b) => { b.siguienteNumero = v; }); }} />

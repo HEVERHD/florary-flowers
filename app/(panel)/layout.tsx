@@ -12,7 +12,9 @@ import './panel.css';
 export const metadata: Metadata = {
   title: 'Florary · Panel',
   robots: { index: false, follow: false },
-  icons: { icon: '/assets/logo-verde.png' },
+  icons: { icon: '/app-icons/icono-192.png', apple: '/app-icons/apple-touch-icon.png' },
+  manifest: '/panel.webmanifest',
+  appleWebApp: { capable: true, title: 'Florary', statusBarStyle: 'default' },
 };
 export const viewport: Viewport = { themeColor: '#5B6B44', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

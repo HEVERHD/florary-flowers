@@ -42,8 +42,10 @@ export function codigoDoc(d: Pick<Documento, 'tipo' | 'numero'> & Partial<Pick<D
 export const codigoOrigen = (d: Documento, a?: Prefijos): string | null =>
   d.origenNumero ? codigoDoc({ tipo: 'cotizacion', numero: d.origenNumero, fechaDoc: d.fechaDoc, creado: d.creado }, a) : null;
 
+/** Nombre sugerido al guardar el PDF: "Cuenta de cobro FFC-2026-0003 - Camila y Juan". */
 export const nombreArchivo = (d: Documento, a?: Prefijos): string =>
-  `${codigoDoc(d, a)} ${nombreTipo(d)} ${d.cliente || ''} - Florary`.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+  `${nombreTipo(d)} ${codigoDoc(d, a)}${d.cliente?.trim() ? ` - ${d.cliente.trim()}` : ''}`
+    .replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
 
 /**
  * Toma el siguiente consecutivo de un tipo. Nunca repite uno existente: usa el mayor entre el
