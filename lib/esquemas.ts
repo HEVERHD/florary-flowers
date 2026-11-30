@@ -41,6 +41,7 @@ export const RecetaSchema = z.object({
   descripcion: texto(2000),
   cantidad: texto(20),
   componentes: z.array(ComponenteSchema).max(300),
+  recargos: z.object({ flete: z.boolean(), comision: z.boolean(), montaje: z.boolean(), retencion: z.boolean() }).optional(),
 });
 
 export const CatalogoSchema = z.object({

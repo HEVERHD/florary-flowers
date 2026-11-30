@@ -56,7 +56,7 @@ export interface ResultadoLogistica {
  *   G267 ganancia = (G265 − comisión − retención − flete − G249) + flores ajustadas × ajuste
  */
 export function calcularPrecio(
-  calc: Pick<Calculo, 'modo' | 'componentes'>,
+  calc: Pick<Calculo, 'modo' | 'componentes' | 'recargos'>,
   insumos: Insumo[],
   f: Formula,
 ): ResultadoArreglo | ResultadoLogistica {
@@ -78,11 +78,13 @@ export function calcularPrecio(
   const ganancia = (costo - sum.alquilados) * pct(f.ganancia);
   const dupAlq = f.duplicarAlquilados ? sum.alquilados : 0;
   const cg = costo + ganancia + dupAlq;
-  const flete = cg * pct(f.flete);
-  const comision = cg * pct(f.comision);
-  const montaje = cg * pct(f.montaje);
+  // Cada recargo se puede apagar desde la calculadora; apagado vale 0 (y la comisión duplicada también).
+  const on = (k: keyof NonNullable<Calculo['recargos']>) => calc.recargos?.[k] !== false;
+  const flete = on('flete') ? cg * pct(f.flete) : 0;
+  const comision = on('comision') ? cg * pct(f.comision) : 0;
+  const montaje = on('montaje') ? cg * pct(f.montaje) : 0;
   const p1 = cg + flete + comision + montaje;
-  const ret = p1 * pct(f.retencion);
+  const ret = on('retencion') ? p1 * pct(f.retencion) : 0;
   const dupCom = f.duplicarComision ? comision : 0;
   const exacto = p1 + ret + dupCom;
   const gananciaEst = exacto - comision - ret - flete - costo + (sum.flores + floresAjuste) * pct(f.ajusteFlores);

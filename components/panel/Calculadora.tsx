@@ -8,7 +8,9 @@ import { avisar, mutar, useDatos } from '@/lib/almacen.ts';
 import { dec, pesos, sinTildes, uid } from '@/lib/formato.ts';
 import { CATEGORIAS, calcularPrecio, costoComponente, nombreCategoria, precioUnidad } from '@/lib/formula.ts';
 import { codigoDoc, nuevoDocumento } from '@/lib/negocio.ts';
-import type { Componente, Datos, ModoCalculo } from '@/lib/tipos.ts';
+import type { Componente, Datos, ModoCalculo, Recargos } from '@/lib/tipos.ts';
+
+const RECARGOS_ON: Recargos = { flete: true, comision: true, montaje: true, retencion: true };
 import { CampoLugar } from './CampoLugar.tsx';
 import { Campo, Cargando, Icono } from './ui.tsx';
 import { confirmar } from './Confirmar.tsx';
@@ -85,6 +87,7 @@ export function Calculadora() {
   const guardarEnCatalogo = () => {
     if (!c.componentes.length) { avisar('Agrega insumos primero.'); return; }
     const receta = { modo: c.modo, nombre: c.nombre, descripcion: c.descripcion, cantidad: c.cantidad,
+      ...(c.recargos ? { recargos: { ...c.recargos } } : {}),
       componentes: c.componentes.map(({ insumoId, nombre, cantidad: cant }) => ({ insumoId, nombre, cantidad: cant })) };
     mutar((dt) => {
       const existente = dt.catalogo.find((x) => x.id === dt.calc.catalogoId);
@@ -102,14 +105,20 @@ export function Calculadora() {
     mutar((dt) => { dt.calc = calcVacio(c.modo); }, true);
   };
 
-  const filas: [string, number, string?][] = [];
+  // Interruptores de recargos: sin valor guardado, todos encendidos.
+  const recargoOn = (k: keyof Recargos) => c.recargos?.[k] !== false;
+  const alternarRecargo = (k: keyof Recargos) => mutar((dt) => {
+    dt.calc.recargos = { ...RECARGOS_ON, ...dt.calc.recargos, [k]: !(dt.calc.recargos?.[k] !== false) };
+  });
+
+  const filas: [string, number, string?, (keyof Recargos)?][] = [];
   if (r.modo === 'logistica') filas.push(['Total logística (sin recargos)', r.costo, 'r-sub']);
   else {
     for (const [k, t] of CATEGORIAS) if (r.sum[k]) filas.push([t, r.sum[k]]);
     if (r.floresAjuste) filas.push([`Ajuste flores (${f.ajusteFlores} %)`, r.floresAjuste]);
     filas.push(['Costo de realización', r.costo, 'r-sub'], [`Ganancia (${f.ganancia} %, sin alquilados)`, r.ganancia]);
     if (r.dupAlq) filas.push(['Alquilados otra vez (igual que el Excel)', r.dupAlq, 'r-dup']);
-    filas.push(['Costo + ganancia', r.cg, 'r-sub'], [`Flete (${f.flete} %)`, r.flete], [`Comisión (${f.comision} %)`, r.comision], [`Montaje (${f.montaje} %)`, r.montaje], [`Retención / ICA (${f.retencion} %)`, r.ret]);
+    filas.push(['Costo + ganancia', r.cg, 'r-sub'], [`Flete (${f.flete} %)`, r.flete, undefined, 'flete'], [`Comisión (${f.comision} %)`, r.comision, undefined, 'comision'], [`Montaje (${f.montaje} %)`, r.montaje, undefined, 'montaje'], [`Retención / ICA (${f.retencion} %)`, r.ret, undefined, 'retencion']);
     if (r.dupCom) filas.push(['Comisión otra vez (igual que el Excel)', r.dupCom, 'r-dup']);
     filas.push(['Precio exacto', r.exacto, 'r-sub']);
   }
@@ -228,7 +237,16 @@ export function Calculadora() {
           <section className="card">
             <h2 className="seccion">Precio</h2>
             <div className="resumen">
-              {filas.map(([t, v, cls]) => <div key={t} className={'r-fila ' + (cls ?? '')}><span>{t}</span><span>{pesos(v)}</span></div>)}
+              {filas.map(([t, v, cls, rec]) => rec ? (
+                <div key={t} className={'r-fila r-recargo' + (recargoOn(rec) ? '' : ' apagado')}>
+                  <label>
+                    <button type="button" role="switch" aria-checked={recargoOn(rec)} className="interruptor" onClick={() => alternarRecargo(rec)}
+                      aria-label={`${recargoOn(rec) ? 'Quitar' : 'Incluir'} ${t.replace(/ \(.*$/, '').toLowerCase()}`}><span /></button>
+                    <span>{t}</span>
+                  </label>
+                  <span>{recargoOn(rec) ? pesos(v) : 'No aplica'}</span>
+                </div>
+              ) : <div key={t} className={'r-fila ' + (cls ?? '')}><span>{t}</span><span>{pesos(v)}</span></div>)}
               <div className="r-precio">
                 <div className="r-etq">{esLog ? 'Valor para la cotización' : 'Precio de venta por arreglo'}</div>
                 <div className="r-valor">{pesos(r.precio)}</div>

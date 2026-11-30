@@ -53,8 +53,12 @@ export interface Componente {
   cantidad: string;
 }
 
+/** Recargos que se pueden apagar en un cálculo (por defecto todos encendidos). */
+export interface Recargos { flete: boolean; comision: boolean; montaje: boolean; retencion: boolean }
+
 export interface Receta {
   modo: ModoCalculo;
+  recargos?: Recargos;
   nombre: string;
   descripcion: string;
   cantidad: string;
@@ -150,6 +154,8 @@ export interface Calculo {
   descripcion: string;
   cantidad: string;
   componentes: Componente[];
+  /** Interruptores de flete, comisión, montaje y retención (sin valor = encendidos). */
+  recargos?: Recargos;
   catalogoId: string | null;
   docId: string | null;
 }
