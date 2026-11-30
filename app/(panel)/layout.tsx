@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: { icon: '/assets/logo-verde.png' },
 };
-export const viewport: Viewport = { themeColor: '#1E4737', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#5B6B44', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 const configurado = () =>
   Boolean(process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
