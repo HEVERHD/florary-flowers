@@ -242,8 +242,8 @@ export function Editor() {
                       <input type="text" inputMode="numeric" aria-label="Cantidad" value={String(it.cantidad ?? 1)} onChange={(e) => cambiarItem(it, (x) => { x.cantidad = num(e.target.value); })} /></div>
                     <div className="campo"><span className="etiqueta">Días</span>
                       <input type="text" inputMode="numeric" aria-label="Días" value={String(it.dias ?? 1)} onChange={(e) => cambiarItem(it, (x) => { x.dias = num(e.target.value) || 1; })} /></div>
-                    <div className="campo"><span className="etiqueta">Costo unitario</span>
-                      <InputDinero aria-label="Costo unitario" valor={it.unitario} onCambio={(v) => cambiarItem(it, (x) => { x.unitario = v; })} /></div>
+                    <div className="campo"><span className="etiqueta">Valor unitario</span>
+                      <InputDinero aria-label="Valor unitario" valor={it.unitario} onCambio={(v) => cambiarItem(it, (x) => { x.unitario = v; })} /></div>
                     <div className="item-total">{pesos(subtotalItem(it))}</div>
                   </div>
                 </div>

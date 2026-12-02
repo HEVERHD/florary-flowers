@@ -832,3 +832,5 @@ dialog.confirmar.peligro .confirmar-icono { background: #F7E1DA; color: #A4483B;
 .doc-items tfoot tr:first-child .tot-etq { border-top-left-radius: 3.5mm; }
 .doc-items tfoot tr:last-child .tot-etq { border-bottom-left-radius: 3.5mm; }
 .doc-items tfoot tr:last-child .tot-val { border-bottom-right-radius: 3.5mm; }
+/* Encabezados de la tabla de ítems en una sola línea */
+.doc-items th { white-space: nowrap; letter-spacing: .02em; }

@@ -33,7 +33,7 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
     ['PROVEEDOR', (n.nombre || '').toUpperCase()],
     ['EVENTO', (d.evento || '').toUpperCase()],
     ['FECHA DEL EVENTO', fechaCorta(d.fechaEvento)],
-    ['LUGAR DE EXPERIENCIA', lugar.toUpperCase()],
+    ['LUGAR DEL EVENTO', lugar.toUpperCase()],
   ];
   if (esCobro && cliente?.documento) datos.splice(1, 0, ['CLIENTE', `${(d.cliente || cliente.nombre).toUpperCase()} · ${[SIGLA_DOC[cliente.tipoDoc], cliente.documento].filter(Boolean).join(' ')}`]);
   const origen = esCobro ? codigoOrigen(d, a) : null;
@@ -84,7 +84,7 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
       <table className="doc-items">
         <thead><tr>
           <th className="c-item">ITEM</th><th className="c-cant">CANTIDAD</th><th className="c-dias">DÍAS</th>
-          <th className="c-unit">COSTO UNITARIO</th><th className="c-total">COSTO TOTAL</th>
+          <th className="c-unit">VALOR UNITARIO</th><th className="c-total">VALOR TOTAL</th>
         </tr></thead>
         <tbody>
           {d.items.length ? d.items.map((it) => (
