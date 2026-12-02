@@ -247,7 +247,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--marca-claro); ba
 .doc-logo { position: absolute; left: 12mm; top: 12mm; width: 58mm; }
 .doc-logo img { width: 100%; display: block; }
 .doc-fecha { position: absolute; left: 13mm; top: 35mm; color: #5B6B44; font-size: 10.5pt; }
-.doc-contacto { position: absolute; right: 13mm; top: 21mm; text-align: right; color: #5B6B44; font-weight: 500; font-size: 10pt; line-height: 1.45; }
+/* Contacto: centrado en la franja que ocupan el logo y la fecha, líneas parejas y borde izquierdo recto */
+.doc-contacto { position: absolute; right: 13mm; top: 12mm; height: 28mm; display: flex; flex-direction: column; justify-content: center; gap: 1mm; padding-left: 4mm; border-left: .6pt solid #C9D2BC; text-align: left; color: #5B6B44; font-weight: 500; font-size: 9.5pt; line-height: 1.2; }
 .doc-tipo { margin: 9mm 3mm 1.5mm; font-size: 8.5pt; font-weight: 700; letter-spacing: .18em; color: #5B6B44; }
 .doc-intro { color: #5B6B44; font-weight: 400; font-size: 12pt; line-height: 1.4; margin: 0 3mm 6mm; max-width: 175mm; }
 .doc table { border-collapse: collapse; width: 100%; }
@@ -386,7 +387,7 @@ h2.seccion { font-weight: 600; font-size: 18px; letter-spacing: -.01em; }
 
 /* Documento A4 en Montserrat (más ancha que Calibri: tamaños compensados) */
 .doc-fecha { font-size: 10.5pt; }
-.doc-contacto { font-size: 10pt; font-weight: 500; }
+.doc-contacto { font-size: 9.5pt; font-weight: 500; }
 .doc-tipo { font-size: 8pt; font-weight: 600; letter-spacing: .18em; }
 .doc-intro { font-size: 12pt; font-weight: 400; letter-spacing: 0; }
 .doc-datos td { font-size: 8.2pt; }
