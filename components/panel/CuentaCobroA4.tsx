@@ -28,7 +28,7 @@ export function CuentaCobroA4({ doc: d, ajustes: a, cliente }: { doc: Documento;
       <header className="cc-cab">
         <div className="cc-marca">
           <div className="cc-negocio">{n.nombre || 'Florary'}</div>
-          <img src="/assets/logo-verde.png" alt="" />
+          <img src="/assets/logo-marca.png" alt="" />
         </div>
         <div className="cc-titulo">
           <div className="cc-tipo">Cuenta de cobro</div>

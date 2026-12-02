@@ -35,7 +35,7 @@ const haceCuanto = (iso: string) => {
 export function Clientes() {
   const datos = useDatos();
   const router = useRouter();
-  const [pestana, setPestana] = useState<'solicitudes' | 'clientes'>('solicitudes');
+  const [pestana, setPestana] = useState<'solicitudes' | 'clientes'>('clientes');
   const [solicitudes, setSolicitudes] = useState<Solicitud[] | null>(null);
   const [estado, setEstado] = useState<EstadoSolicitud | 'todas'>('nueva');
   const [buscar, setBuscar] = useState('');
@@ -104,11 +104,11 @@ export function Clientes() {
   const nuevas = solicitudes?.filter((s) => s.estado === 'nueva').length ?? 0;
   const pestanas = (
     <div className="segmento" role="tablist">
-      <button type="button" role="tab" aria-selected={pestana === 'solicitudes'} className={pestana === 'solicitudes' ? 'activo' : ''} onClick={() => setPestana('solicitudes')}>
-        Solicitudes {nuevas > 0 && <span className="insignia">{nuevas}</span>}
-      </button>
       <button type="button" role="tab" aria-selected={pestana === 'clientes'} className={pestana === 'clientes' ? 'activo' : ''} onClick={() => setPestana('clientes')}>
         Clientes <span className="insignia suave">{datos.clientes.length}</span>
+      </button>
+      <button type="button" role="tab" aria-selected={pestana === 'solicitudes'} className={pestana === 'solicitudes' ? 'activo' : ''} onClick={() => setPestana('solicitudes')}>
+        Solicitudes de la página {nuevas > 0 && <span className="insignia">{nuevas}</span>}
       </button>
     </div>
   );

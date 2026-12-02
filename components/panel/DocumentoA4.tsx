@@ -64,7 +64,7 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
             </g>
           </svg>
         </div>
-        <div className="doc-logo"><img src="/assets/logo-verde.png" alt={n.nombre || 'Florary'} /></div>
+        <div className="doc-logo"><img src="/assets/logo-marca.png" alt={n.nombre || 'Florary'} /></div>
         <div className="doc-fecha">{fechaLarga(d.fechaDoc)}</div>
         <div className="doc-contacto">
           {n.nit && <div>NIT: {n.nit}</div>}
@@ -77,9 +77,9 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
       <div className="doc-tipo">{nombreTipo(d).toUpperCase()} · {codigoDoc(d, a)}</div>
       <p className="doc-intro">{intro}</p>
 
-      <table className="doc-datos"><tbody>
-        {datos.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}
-      </tbody></table>
+      <dl className="doc-datos">
+        {datos.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || '—'}</dd></div>)}
+      </dl>
 
       <table className="doc-items">
         <thead><tr>
@@ -100,8 +100,8 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
         <tfoot>
           {m.filas.map((f) => (
             <tr key={f.etiqueta} className={f.fuerte ? '' : 'tot-sec'}>
-              <td colSpan={3} />
-              <td className="tot-etq">{f.etiqueta}</td>
+              <td colSpan={2} />
+              <td className="tot-etq" colSpan={2}>{f.etiqueta}</td>
               <td className="tot-val">{(f.valor < 0 ? '-' : '') + pesos(Math.abs(f.valor))}</td>
             </tr>
           ))}
@@ -136,7 +136,7 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
       {politicas.length > 0 && (
         <div className="doc-politicas">
           <h4>POLÍTICAS IMPORTANTES</h4>
-          {politicas.map((t, i) => <p key={i}>•{t}</p>)}
+          {politicas.map((t, i) => <p key={i}>• {t.replace(/^[-•·]\s*/, '')}</p>)}
         </div>
       )}
 

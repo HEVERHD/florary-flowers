@@ -240,41 +240,43 @@ input:focus, select:focus, textarea:focus { border-color: var(--marca-claro); ba
 .doc .deco { position: absolute; pointer-events: none; }
 .doc .deco svg { display: block; width: 100%; height: auto; }
 .doc-cab {
-  position: relative; margin: 0 -9mm; height: 44mm;
+  position: relative; margin: 0 -9mm; height: 46mm;
   background: linear-gradient(180deg, #F4F6EE 0%, #F7F8F2 100%);
   border-bottom-left-radius: 10mm; border-bottom-right-radius: 10mm;
 }
-.doc-logo { position: absolute; left: 10mm; top: 11mm; width: 62mm; }
+.doc-logo { position: absolute; left: 12mm; top: 12mm; width: 58mm; }
 .doc-logo img { width: 100%; display: block; }
-.doc-fecha { position: absolute; left: 11mm; top: 34mm; color: var(--verde-500); font-size: 12.5pt; }
-.doc-contacto { position: absolute; right: 9mm; top: 20mm; text-align: left; color: var(--verde-500); font-weight: 700; font-size: 12.5pt; line-height: 1.2; }
-.doc-tipo { margin: 7mm 0 1mm; font-size: 9pt; font-weight: 700; letter-spacing: .16em; color: var(--verde-600); }
-.doc-intro { color: var(--verde-500); font-weight: 700; font-size: 14pt; line-height: 1.2; margin: 0 0 6mm; max-width: 175mm; }
+.doc-fecha { position: absolute; left: 13mm; top: 35mm; color: #5B6B44; font-size: 10.5pt; }
+.doc-contacto { position: absolute; right: 13mm; top: 21mm; text-align: right; color: #5B6B44; font-weight: 500; font-size: 10pt; line-height: 1.45; }
+.doc-tipo { margin: 9mm 3mm 1.5mm; font-size: 8.5pt; font-weight: 700; letter-spacing: .18em; color: #5B6B44; }
+.doc-intro { color: #5B6B44; font-weight: 400; font-size: 12pt; line-height: 1.4; margin: 0 3mm 6mm; max-width: 175mm; }
 .doc table { border-collapse: collapse; width: 100%; }
-.doc-datos { width: 64% !important; margin-bottom: 0; }
-.doc-datos td { border-bottom: .6pt solid #555; padding: .3mm 1.2mm .1mm; font-size: 9.5pt; line-height: 1.1; }
-.doc-datos td:first-child { width: 57.8%; border-right: .6pt solid #555; }
-.doc-datos td:last-child { text-align: center; font-weight: 700; }
-.doc-items th { background: var(--verde-300); font-weight: 700; font-size: 9.5pt; padding: .4mm 1mm .2mm; border-bottom: .6pt solid #555; border-left: .6pt solid #555; text-align: center; line-height: 1.15; }
+.doc-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 6mm; margin: 0 3mm 7mm; padding: 1mm 0; border-top: .8pt solid #5B6B44; border-bottom: .8pt solid #5B6B44; }
+.doc-datos > div { padding: 2.2mm 0; border-bottom: .4pt solid #DCE2D2; min-width: 0; }
+.doc-datos > div:nth-last-child(-n+3) { border-bottom: none; }
+.doc-datos dt { font-size: 7.6pt; font-weight: 800; letter-spacing: .12em; color: #3E4A2E; margin-bottom: .8mm; }
+.doc-datos dd { margin: 0; font-size: 9.5pt; font-weight: 500; color: #3A4034; overflow-wrap: anywhere; }
+.doc-items { margin: 0 3mm; width: calc(100% - 6mm) !important; }
+.doc-items th { background: var(--verde-300); font-weight: 700; font-size: 8pt; letter-spacing: .06em; padding: 2mm 2mm; border-bottom: .6pt solid #9CAC86; border-left: .6pt solid #fff; text-align: center; line-height: 1.15; color: #2E3822; }
 .doc-items th:first-child { border-left: none; }
-.doc-items td { padding: .2mm 1.2mm .1mm; line-height: 1.08; border-bottom: .6pt solid #555; border-left: .6pt solid #555; vertical-align: middle; font-size: 9.6pt; }
+.doc-items td { padding: 2mm 2mm; line-height: 1.3; border-bottom: .5pt solid #DCE2D2; border-left: .5pt solid #E8ECE2; vertical-align: middle; font-size: 9.3pt; }
 .doc-items td:first-child { border-left: none; }
 .doc-items tr { break-inside: avoid; page-break-inside: avoid; }
-.doc-items .c-item { width: 37%; }
-.doc-items .c-cant { width: 27%; text-align: center; }
-.doc-items .c-dias { width: 6%; text-align: center; }
-.doc-items .c-unit { width: 14.5%; }
-.doc-items .c-total { width: 15.5%; }
+.doc-items .c-item { width: 49%; }
+.doc-items .c-cant { width: 12%; text-align: center; }
+.doc-items .c-dias { width: 7%; text-align: center; }
+.doc-items .c-unit { width: 16%; }
+.doc-items .c-total { width: 16%; }
 .dinero { display: flex; justify-content: space-between; gap: 2mm; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .doc-items tfoot td { border: none; padding: 0; }
-.doc-items tfoot .tot-etq { background: var(--verde-300); text-align: right; font-weight: 700; font-size: 11pt; padding: .8mm 2mm; border-left: .6pt solid #555; }
-.doc-items tfoot .tot-val { background: var(--verde-300); font-weight: 700; font-size: 11pt; text-align: right; padding: .8mm 1.2mm; border-left: .6pt solid #555; white-space: nowrap; }
+.doc-items tfoot .tot-etq { background: var(--verde-300); white-space: nowrap; text-align: right; font-weight: 700; font-size: 10.5pt; padding: 2mm 3mm; border-left: none; }
+.doc-items tfoot .tot-val { background: var(--verde-300); font-weight: 700; font-size: 10.5pt; text-align: right; padding: 2mm 2mm; border-left: none; white-space: nowrap; }
 .doc-items tfoot .tot-sec td.tot-etq, .doc-items tfoot .tot-sec td.tot-val { background: #EEF2E6; font-weight: 600; font-size: 10pt; }
 .doc-items tfoot tr + tr td.tot-etq, .doc-items tfoot tr + tr td.tot-val { border-top: .6pt solid #fff; }
-.doc-letras { margin-top: 5mm; background: #EDEDED; border: .4pt solid #D5D5D5; padding: 1.3mm 4mm; font-weight: 700; color: #555; font-size: 10.5pt; }
-.doc-pie { display: grid; grid-template-columns: 1fr 78mm; gap: 8mm; margin-top: 5mm; }
-.doc-pago { padding-top: 6mm; padding-left: 2mm; color: var(--verde-700); font-size: 10pt; line-height: 1.2; }
-.doc-pago h4 { margin: 0 0 2.5mm; color: var(--verde-500); font-size: 10.5pt; }
+.doc-letras { margin: 5mm 3mm 0; background: #EEF0EC; border: .4pt solid #DCE0D7; border-radius: 3.5mm; padding: 2.2mm 4mm; font-weight: 600; color: #4A5143; font-size: 9.5pt; }
+.doc-pie { display: grid; grid-template-columns: 1fr 78mm; gap: 10mm; margin: 7mm 3mm 0; }
+.doc-pago { padding-top: 6mm; color: #4A5143; font-size: 9.3pt; line-height: 1.5; }
+.doc-pago h4 { margin: 0 0 2mm; color: #5B6B44; font-size: 7.5pt; letter-spacing: .16em; }
 .doc-pago b { color: var(--verde-800); }
 .doc-firma { color: var(--verde-700); }
 .doc-firma .cordial { font-weight: 700; font-size: 13pt; color: var(--verde-600); }
@@ -282,8 +284,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--marca-claro); ba
 .doc-firma .trazo img { max-height: 19mm; max-width: 62mm; display: block; }
 .doc-firma .nombre { font-weight: 700; color: var(--verde-700); font-size: 10.5pt; margin-top: .6mm; }
 .doc-firma .linea { font-size: 9.5pt; line-height: 1.2; }
-.doc-politicas { margin-top: 4mm; padding-left: 2mm; color: #8A9C70; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 5px #fff; font-family: var(--f-sans), Calibri, sans-serif; font-size: 7.6pt; line-height: 1.4; position: relative; z-index: 1; }
-.doc-politicas h4 { margin: 0 0 1mm; font-size: 8.4pt; font-weight: 600; letter-spacing: .02em; }
+.doc-politicas { margin: 7mm 3mm 0 50mm; padding-top: 3mm; border-top: .6pt solid #9CAC86; color: #5F6658; text-shadow: 0 0 2px #fff, 0 0 4px #fff; font-family: var(--f-sans), Calibri, sans-serif; font-size: 7.8pt; line-height: 1.5; position: relative; z-index: 1; }
+.doc-politicas h4 { margin: 0 0 1.5mm; font-size: 7.2pt; font-weight: 600; letter-spacing: .16em; color: #5B6B44; }
 .doc-politicas p { margin: 0; }
 
 /* ===== Impresión: solo el documento ===== */
@@ -348,7 +350,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--marca-claro); ba
 }
 
 /* ===== Next.js: clases que reemplazan estilos en línea (CSP sin 'unsafe-inline') ===== */
-.deco-arriba { left: 66mm; top: 0; width: 78mm; }
+.deco-arriba { left: 68mm; top: -15mm; width: 82mm; }
 .deco-hojas { right: 1mm; top: -3mm; width: 22mm; transform: rotate(8deg); }
 .deco-abajo { left: 0; bottom: 0; width: 44mm; opacity: .9; }
 .doc-items td.doc-vacio { color: #999; text-align: center; padding: 4mm; }
@@ -383,17 +385,17 @@ h2.seccion { font-weight: 600; font-size: 18px; letter-spacing: -.01em; }
 @media (max-width: 720px) { h1.titulo { font-size: 25px; } .stat .v { font-size: 16px; } }
 
 /* Documento A4 en Montserrat (más ancha que Calibri: tamaños compensados) */
-.doc-fecha { font-size: 11pt; }
-.doc-contacto { font-size: 11pt; font-weight: 600; }
+.doc-fecha { font-size: 10.5pt; }
+.doc-contacto { font-size: 10pt; font-weight: 500; }
 .doc-tipo { font-size: 8pt; font-weight: 600; letter-spacing: .18em; }
-.doc-intro { font-size: 12.5pt; font-weight: 600; letter-spacing: -.01em; }
+.doc-intro { font-size: 12pt; font-weight: 400; letter-spacing: 0; }
 .doc-datos td { font-size: 8.2pt; }
 .doc-items th { font-size: 8pt; font-weight: 700; }
-.doc-items td { font-size: 8.4pt; }
+.doc-items td { font-size: 8.8pt; }
 .doc-items tfoot .tot-etq, .doc-items tfoot .tot-val { font-size: 9.5pt; }
 .doc-items tfoot .tot-sec td.tot-etq, .doc-items tfoot .tot-sec td.tot-val { font-size: 8.6pt; }
 .doc-letras { font-size: 9pt; font-weight: 600; }
-.doc-pago, .doc-pago h4 { font-size: 9pt; }
+.doc-pago { font-size: 9pt; }
 .doc-firma .cordial { font-size: 11pt; font-weight: 600; }
 .doc-firma .nombre { font-size: 9pt; }
 .doc-firma .linea { font-size: 8.4pt; }
@@ -822,3 +824,11 @@ dialog.confirmar.peligro .confirmar-icono { background: #F7E1DA; color: #A4483B;
 .cc-notas { margin-top: 6mm; }
 .doc.cobro .cc-notas p { font-size: 8.3pt; color: #565C50; white-space: pre-wrap; }
 .cc-legal { margin-top: auto; padding-top: 4mm; border-top: .6pt solid #9CAC86; font-size: 6.6pt; line-height: 1.45; color: #8A9083; }
+
+/* Cotización: puntas redondeadas en el encabezado de la tabla y en la caja del total */
+.doc-items { border-collapse: separate !important; border-spacing: 0; }
+.doc-items thead th:first-child { border-top-left-radius: 3.5mm; }
+.doc-items thead th:last-child { border-top-right-radius: 3.5mm; }
+.doc-items tfoot tr:first-child .tot-etq { border-top-left-radius: 3.5mm; }
+.doc-items tfoot tr:last-child .tot-etq { border-bottom-left-radius: 3.5mm; }
+.doc-items tfoot tr:last-child .tot-val { border-bottom-right-radius: 3.5mm; }
