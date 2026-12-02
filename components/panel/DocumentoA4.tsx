@@ -26,14 +26,15 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
     : 'De acuerdo a su solicitud, realizamos la siguiente cotización' +
       (diaEvento ? ` para el día ${diaEvento}` : '') + (lugar ? ` en el establecimiento ${lugar}` : '');
 
-  const solicitud = [d.cliente, diaEvento && cap(diaEvento.replace(/ de (\w)/, (_x, l: string) => ' de ' + l.toUpperCase()))].filter(Boolean).join(' - ');
+  // Datos tal como se escriben (solo mayúscula inicial); los títulos van en mayúscula.
+  const solicitud = [d.cliente.trim(), diaEvento].filter(Boolean).join(' · ');
   const datos: [string, string][] = [
     ['SOLICITUD', solicitud],
     ['FECHA DE SOLICITUD', fechaCorta(d.fechaSolicitud)],
-    ['PROVEEDOR', (n.nombre || '').toUpperCase()],
-    ['EVENTO', (d.evento || '').toUpperCase()],
+    ['PROVEEDOR', n.nombre || ''],
+    ['EVENTO', cap((d.evento || '').trim())],
     ['FECHA DEL EVENTO', fechaCorta(d.fechaEvento)],
-    ['LUGAR DEL EVENTO', lugar.toUpperCase()],
+    ['LUGAR DEL EVENTO', cap(lugar)],
   ];
   if (esCobro && cliente?.documento) datos.splice(1, 0, ['CLIENTE', `${(d.cliente || cliente.nombre).toUpperCase()} · ${[SIGLA_DOC[cliente.tipoDoc], cliente.documento].filter(Boolean).join(' ')}`]);
   const origen = esCobro ? codigoOrigen(d, a) : null;
