@@ -204,10 +204,20 @@ export function Editor() {
                 </select>
               )} />
               <p className="ayuda">El porcentaje del anticipo se cambia en Ajustes.</p>
-              <Campo etiqueta="Notas para el cliente (opcional, salen en la cuenta de cobro)" render={(id) => (
-                <textarea id={id} rows={2} maxLength={1000} placeholder="Ej. Pago máximo a 30 días." value={d.notas ?? ''}
-                  onChange={(e) => cambiar((doc) => { doc.notas = e.target.value; })} />
+              <Campo etiqueta="Detalle del servicio (escribe cada parte en una línea)" render={(id) => (
+                <textarea id={id} rows={5} maxLength={3000} value={d.detalle ?? ''}
+                  placeholder={'Ej.\nDecoración floral de la ceremonia\nCentros de mesa para 15 mesas\nMontaje y desmontaje el día del evento'}
+                  onChange={(e) => cambiar((doc) => { doc.detalle = e.target.value; })} />
               )} />
+              <div className="acciones">
+                {d.items.length > 0 && (
+                  <button className="btn chico" type="button" onClick={() => cambiar((doc) => {
+                    doc.detalle = doc.items.map((it) => (it.cantidad !== 1 ? `${it.cantidad} × ` : '') + it.descripcion.replace(/\s+/g, ' ').trim()).join('\n');
+                  })}>Llenar con los ítems</button>
+                )}
+                {(d.detalle ?? '').trim() && <button className="btn chico" type="button" onClick={() => cambiar((doc) => { doc.detalle = ''; })}>Volver al automático</button>}
+              </div>
+              <p className="ayuda">Si lo dejas vacío, el detalle se arma solo con el evento, la fecha, el lugar y los ítems.</p>
             </section>
           )}
 
@@ -237,6 +247,19 @@ export function Editor() {
                     </div>
                   </div>
                   <textarea rows={2} value={it.descripcion} placeholder="Descripción del ítem" aria-label="Descripción" onChange={(e) => cambiarItem(it, (x) => { x.descripcion = e.target.value; })} />
+                  {it.nota === undefined ? (
+                    <button type="button" className="enlace-nota" onClick={() => cambiarItem(it, (x) => { x.nota = ''; })}>+ Concepto u observación</button>
+                  ) : (
+                    <div className="item-nota-campo">
+                      <div className="item-nota-cab">
+                        <span className="etiqueta">Concepto u observación (sale debajo de este ítem)</span>
+                        <button type="button" className="enlace-nota quitar" onClick={() => cambiarItem(it, (x) => { delete x.nota; })}>Quitar</button>
+                      </div>
+                      <textarea rows={2} maxLength={600} value={it.nota} aria-label={`Concepto u observación del ítem ${i + 1}`}
+                        placeholder="Ej. Concepto: servicio de decoración floral para evento corporativo, orden de compra 1234."
+                        onChange={(e) => cambiarItem(it, (x) => { x.nota = e.target.value; })} />
+                    </div>
+                  )}
                   <div className="item-nums">
                     <div className="campo"><span className="etiqueta">Cant.</span>
                       <input type="text" inputMode="numeric" aria-label="Cantidad" value={String(it.cantidad ?? 1)} onChange={(e) => cambiarItem(it, (x) => { x.cantidad = num(e.target.value); })} /></div>
@@ -287,6 +310,15 @@ export function Editor() {
               ))}
               <div className="letras">{numeroALetras(m.aPagar)}</div>
             </div>
+          </section>
+
+          <section className="card">
+            <h2 className="seccion">Notas para el cliente</h2>
+            <Campo etiqueta={`Opcional: salen en el PDF de la ${d.tipo === 'cobro' ? 'cuenta de cobro' : 'cotización'}`} render={(id) => (
+              <textarea id={id} rows={3} maxLength={1000} value={d.notas ?? ''}
+                placeholder={d.tipo === 'cobro' ? 'Ej. Pago máximo a 30 días.' : 'Ej. Las flores pueden variar según la temporada, conservando colores y estilo. El precio no incluye el transporte fuera de Cartagena.'}
+                onChange={(e) => cambiar((doc) => { doc.notas = e.target.value; })} />
+            )} />
           </section>
         </div>
 

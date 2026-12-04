@@ -90,7 +90,7 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
         <tbody>
           {d.items.length ? d.items.map((it) => (
             <tr key={it.id}>
-              <td className="c-item">{it.descripcion}</td>
+              <td className="c-item">{it.descripcion}{it.nota?.trim() && <div className="item-nota">{it.nota.trim()}</div>}</td>
               <td className="c-cant">{num(it.cantidad)}</td>
               <td className="c-dias">{Math.max(1, num(it.dias) || 1)}</td>
               <td className="c-unit"><Dinero valor={num(it.unitario)} /></td>
@@ -110,6 +110,13 @@ export function DocumentoA4({ doc: d, ajustes: a, cliente }: { doc: Documento; a
       </table>
 
       <div className="doc-letras">Valor en letras: {numeroALetras(m.aPagar)}</div>
+
+      {d.notas?.trim() && (
+        <div className="doc-notas">
+          <h4>NOTAS</h4>
+          <p>{d.notas.trim()}</p>
+        </div>
+      )}
 
       <div className="doc-pie">
         <div className="doc-pago">

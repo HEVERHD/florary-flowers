@@ -16,6 +16,8 @@ export function CuentaCobroA4({ doc: d, ajustes: a, cliente }: { doc: Documento;
   const origen = codigoOrigen(d, a);
   const politicas = String(a.politicas || '').split(/\r?\n/).map((s) => s.trim().replace(/^[-•·]\s*/, '')).filter(Boolean);
   const otras = (p.otras ?? []).filter((o) => o.numero.trim());
+  // Detalle escrito a mano: cada línea es una parte del servicio.
+  const partes = String(d.detalle ?? '').split(/\r?\n/).map((s) => s.trim().replace(/^[-•·]\s*/, '')).filter(Boolean);
 
   const concepto = d.cobro === 'anticipo' ? `Anticipo del ${m.pct} % para confirmar la reserva`
     : d.cobro === 'saldo' ? 'Saldo pendiente del servicio' : 'Valor total del servicio';
@@ -27,7 +29,6 @@ export function CuentaCobroA4({ doc: d, ajustes: a, cliente }: { doc: Documento;
     <div className="doc cobro">
       <header className="cc-cab">
         <div className="cc-marca">
-          <div className="cc-negocio">{n.nombre || 'Florary'}</div>
           <img src="/assets/logo-marca.png" alt="" />
         </div>
         <div className="cc-titulo">
@@ -59,12 +60,19 @@ export function CuentaCobroA4({ doc: d, ajustes: a, cliente }: { doc: Documento;
 
       <section className="cc-detalle">
         <h4>Detalle del servicio</h4>
-        <p>{servicio}{origen ? `, según la cotización ${origen}` : ''}. {concepto}.</p>
-        {d.items.length > 0 && (
+        {partes.length > 0 ? (
+          <ul className="cc-partes-detalle">
+            {partes.map((t, i) => <li key={i}>{t}</li>)}
+          </ul>
+        ) : <p>{servicio}{origen ? `, según la cotización ${origen}` : ''}. {concepto}.</p>}
+        {partes.length === 0 && d.items.length > 0 && (
           <ul className="cc-items">
             {d.items.map((it) => (
               <li key={it.id}>
-                <span>{num(it.cantidad) !== 1 ? `${num(it.cantidad)} × ` : ''}{it.descripcion}{num(it.dias) > 1 ? ` (${num(it.dias)} días)` : ''}</span>
+                <span>
+                  {num(it.cantidad) !== 1 ? `${num(it.cantidad)} × ` : ''}{it.descripcion}{num(it.dias) > 1 ? ` (${num(it.dias)} días)` : ''}
+                  {it.nota?.trim() && <span className="item-nota">{it.nota.trim()}</span>}
+                </span>
                 <span>{pesos(subtotalItem(it))}</span>
               </li>
             ))}

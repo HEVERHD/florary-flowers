@@ -146,20 +146,32 @@ export function Catalogo() {
             opciones={[...datos.catalogo].filter((c) => c.descripcion.trim()).sort((a, b) => a.descripcion.localeCompare(b.descripcion, 'es'))
               .map((c) => ({ id: c.id, texto: c.descripcion.split(/\r?\n/)[0].slice(0, 140), detalle: [c.categoria, pesos(c.precio)].filter(Boolean).join(' · ') }))} />
         </div>
-        <div className="cat-cab"><span>Descripción (así sale en el PDF)</span><span>Categoría</span><span className="precio">Precio</span><span /></div>
+        <p className="ayuda arreglos-ayuda">Toca el nombre, la categoría o el precio para editarlos. El nombre es el texto que sale en el PDF.</p>
+        <div className="arreglos">
         {vis.map((c) => (
-          <div className="cat-item" key={c.id}>
-            <div className="cat-desc">
-              <textarea rows={2} aria-label="Descripción" value={c.descripcion} onChange={(e) => mutar(() => { c.descripcion = e.target.value; })} />
-              {c.receta && <Link className="receta-link" href={`/panel/calcular?receta=${c.id}`}>Ver receta y recalcular →</Link>}
+          <article className="arreglo" key={c.id}>
+            <span className="arreglo-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="5.4" r="2.4" /><circle cx="15.6" cy="8.2" r="2.4" /><circle cx="14.3" cy="12.4" r="2.4" /><circle cx="9.7" cy="12.4" r="2.4" /><circle cx="8.4" cy="8.2" r="2.4" /><circle cx="12" cy="9.2" r="1.3" fill="currentColor" /><path d="M12 14.8V22M12 19c-1.6-.2-2.9-1-3.4-2.4M12 18c1.5-.1 2.7-.9 3.2-2.1" /></svg></span>
+            <div className="arreglo-cuerpo">
+              <textarea className="arreglo-nombre" rows={2} aria-label="Nombre del arreglo (así sale en el PDF)" placeholder="Nombre del arreglo…"
+                value={c.descripcion} onChange={(e) => mutar(() => { c.descripcion = e.target.value; })} />
+              <div className="arreglo-meta">
+                <label className="arreglo-categoria">
+                  <span>Categoría</span>
+                  <input type="text" list="cat-categorias" placeholder="Sin categoría" value={c.categoria} onChange={(e) => mutar(() => { c.categoria = e.target.value; })} />
+                </label>
+                {c.receta && <Link className="arreglo-receta" href={`/panel/calcular?receta=${c.id}`}>Con receta · Recalcular →</Link>}
+              </div>
             </div>
-            <input type="text" list="cat-categorias" placeholder="Categoría" aria-label="Categoría" value={c.categoria} onChange={(e) => mutar(() => { c.categoria = e.target.value; })} />
-            <InputDinero className="precio" aria-label="Precio" valor={c.precio} onCambio={(v) => mutar(() => { c.precio = v; })} />
-            <button className="btn icono peligro" type="button" title="Eliminar" aria-label="Eliminar" onClick={async () => {
+            <label className="arreglo-precio">
+              <span>Precio de venta</span>
+              <InputDinero className="precio" aria-label="Precio de venta" valor={c.precio} onCambio={(v) => mutar(() => { c.precio = v; })} />
+            </label>
+            <button className="btn icono peligro arreglo-borrar" type="button" title="Eliminar" aria-label="Eliminar" onClick={async () => {
               if (await confirmar({ titulo: '¿Eliminar este ítem del catálogo?', mensaje: c.descripcion ? `“${c.descripcion}”. Las cotizaciones ya hechas no cambian.` : 'Las cotizaciones ya hechas no cambian.', aceptar: 'Sí, eliminar', peligro: true })) mutar((dt) => { dt.catalogo = dt.catalogo.filter((x) => x.id !== c.id); });
             }}><Icono.borrar /></button>
-          </div>
+          </article>
         ))}
+        </div>
         {vis.length === 0 && <p className="ayuda">Sin resultados.</p>}
         <datalist id="cat-categorias">{categorias.map((c) => <option key={c} value={c} />)}</datalist>
       </section>

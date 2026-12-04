@@ -8,6 +8,8 @@ export interface Item {
   cantidad: number;
   dias: number;
   unitario: number;
+  /** Concepto u observación del ítem (por ejemplo, lo que exige la empresa). Sale debajo del ítem en el PDF. */
+  nota?: string;
 }
 
 export interface Documento {
@@ -28,6 +30,8 @@ export interface Documento {
   items: Item[];
   /** Notas para el cliente (salen en la cuenta de cobro). */
   notas?: string;
+  /** Cuenta de cobro: detalle del servicio escrito a mano, una parte por línea (vacío = automático). */
+  detalle?: string;
   creado: number;
   actualizado: number;
 }

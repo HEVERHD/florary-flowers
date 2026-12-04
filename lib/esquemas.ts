@@ -13,6 +13,7 @@ export const ItemSchema = z.object({
   cantidad: z.number().int().min(0).max(100_000),
   dias: z.number().int().min(0).max(365),
   unitario: dinero,
+  nota: texto(600).optional(),
 });
 
 export const DocumentoSchema = z.object({
@@ -31,6 +32,7 @@ export const DocumentoSchema = z.object({
   clienteId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).nullable().optional(),
   items: z.array(ItemSchema).max(500),
   notas: texto(1000).optional(),
+  detalle: texto(3000).optional(),
   creado: z.number(),
   actualizado: z.number(),
 });
